@@ -1,0 +1,22 @@
+{{#*inline "rrTransferBranch"}}
+  <details class="rr-transfer-branch" {{#if node.open}}open{{/if}}>
+    <summary><input type="checkbox" data-transfer-all aria-label="{{localize "resources-n-reputation.SelectEntireSection" section=node.label}}" {{checked selected}}> {{node.label}}</summary>
+    <div class="rr-transfer-children">
+      {{#each node.children}}
+        {{#if children}}
+          {{> rrTransferBranch node=this selected=../selected}}
+        {{else}}
+          <label class="rr-check"><input type="checkbox" name="selection" value="{{key}}" {{checked ../selected}}> {{label}}</label>
+        {{/if}}
+      {{/each}}
+    </div>
+  </details>
+{{/inline}}
+
+<div class="rr-transfer-form">
+  <p>{{localize "resources-n-reputation.ChooseWhatToIncludeHiddenAndDisguisedEntriesCan"}}</p>
+  <div class="rr-transfer-tree">
+    {{#each sections}}{{> rrTransferBranch node=this selected=checked}}{{/each}}
+  </div>
+  <p class="rr-transfer-note">{{localize "resources-n-reputation.LinkedResourcesExportTheirCountsArtworkFilesActorLinks"}}</p>
+</div>

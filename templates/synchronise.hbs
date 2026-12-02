@@ -1,0 +1,29 @@
+<div class="rr-sync-options">
+  <details class="rr-editor-section" open>
+    <summary>{{localize "resources-n-reputation.Players"}}</summary>
+    <div class="rr-copy-destinations">
+      {{#each players}}
+        <label class="rr-check"><input type="checkbox" name="players" value="{{id}}" checked> {{name}}</label>
+      {{/each}}
+    </div>
+  </details>
+  <details class="rr-editor-section" open>
+    <summary>{{localize "resources-n-reputation.WhatToSynchronise"}}</summary>
+    <div class="rr-copy-destinations">
+      <label class="rr-check"><input type="checkbox" name="fields" value="name" checked> {{localize "resources-n-reputation.Name"}}</label>
+      <label class="rr-check"><input type="checkbox" name="fields" value="shortDescription" checked> {{localize "resources-n-reputation.ShortDescription"}}</label>
+      <label class="rr-check"><input type="checkbox" data-sync-appearance checked> {{localize "resources-n-reputation.Appearance"}}</label>
+      <div class="rr-sync-appearance" data-sync-appearance-fields>
+        {{#each appearance}}
+          <label class="rr-check"><input type="checkbox" name="appearance" value="{{key}}" checked> {{label}}</label>
+        {{/each}}
+      </div>
+      {{#if resource}}
+        <label class="rr-check"><input type="checkbox" name="fields" value="counter" checked> {{localize "resources-n-reputation.CounterAndValue"}}</label>
+      {{else}}
+        <label class="rr-check"><input type="checkbox" name="fields" value="visibility" checked> {{localize "resources-n-reputation.Visibility"}}</label>
+        <label class="rr-check"><input type="checkbox" name="fields" value="reputation" checked> {{localize "resources-n-reputation.Reputation"}}</label>
+      {{/if}}
+    </div>
+  </details>
+</div>

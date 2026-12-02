@@ -1,0 +1,262 @@
+{{#*inline "stageRow"}}
+  <div class="rr-stage-row">
+    <label class="rr-field">{{localize "resources-n-reputation.Threshold"}} <input type="number" min="1" step="1" data-stage-value value="{{value}}" required></label>
+    <label class="rr-field">{{localize "resources-n-reputation.Label"}} <input type="text" data-stage-name value="{{name}}" maxlength="60" placeholder="{{localize "resources-n-reputation.Optional"}}"></label>
+    <button type="button" class="rr-icon-button" data-remove-stage aria-label="{{localize "resources-n-reputation.RemoveThreshold"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    <label class="rr-field rr-stage-consequence">{{localize "resources-n-reputation.Consequence"}} <input type="text" data-stage-consequence value="{{consequence}}" maxlength="300"></label>
+  </div>
+{{/inline}}
+{{#*inline "relationshipRow"}}
+  <div class="rr-relationship-row">
+    <label class="rr-field">{{localize "resources-n-reputation.RelatedFaction"}} <select data-relation-target required><option value="">{{localize "resources-n-reputation.ChooseAFaction"}}</option>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+    <label class="rr-field">{{localize "resources-n-reputation.WhenReputation"}} <select data-relation-trigger><option value="gain">{{localize "resources-n-reputation.Rises"}}</option><option value="loss" {{#if loss}}selected{{/if}}>{{localize "resources-n-reputation.Falls"}}</option></select></label>
+    <label class="rr-field">{{localize "resources-n-reputation.ReputationShift"}} <input type="number" data-relation-amount value="{{amount}}" min="-100" max="100" step="1" required placeholder="{{localize "resources-n-reputation.ReputationShiftExample"}}"></label>
+    <button type="button" class="rr-icon-button" data-remove-relation aria-label="{{localize "resources-n-reputation.RemoveRelationship"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    <input type="text" class="rr-relation-reason" data-relation-reason value="{{reason}}" maxlength="300" placeholder="{{localize "resources-n-reputation.Reason"}}" aria-label="{{localize "resources-n-reputation.Reason"}}">
+  </div>
+{{/inline}}
+{{#*inline "dispositionRow"}}
+  <fieldset class="rr-disposition-row" data-tier="{{key}}">
+    <legend><span data-tier-label>{{name}}</span></legend>
+    <div class="rr-disposition-fields">
+      <div class="rr-disposition-art">
+        <input type="hidden" name="tier-icon-{{key}}" data-tier-icon value="{{icon}}">
+        <button type="button" class="rr-art-picker rr-disposition-icon {{#if transparent}}rr-disposition-transparent{{/if}}" style="--rr-disposition-colour: {{colour}}"
+          data-pick-image="tier-icon-{{key}}" aria-label="{{localize "resources-n-reputation.ChangeDispositionIcon"}}"><img src="{{icon}}" data-image-preview alt=""></button>
+      </div>
+      <label class="rr-field">{{localize "resources-n-reputation.Name"}}
+        <input type="text" data-tier-name data-tier-default-name="{{fallbackName}}" value="{{localName}}" maxlength="60"
+          placeholder="{{fallbackName}}" {{#if requireName}}required{{/if}}>
+      </label>
+      <input type="color" data-tier-colour value="{{colour}}" aria-label="{{localize "resources-n-reputation.DispositionColour"}}">
+      <label class="rr-field">{{localize "resources-n-reputation.MinimumScore"}}
+        <input type="number" data-tier-min value="{{value}}" min="{{#if fixedMinimum}}-100{{else}}-99{{/if}}" max="100" step="1" required {{#if fixedMinimum}}readonly{{/if}}>
+      </label>
+      <label class="rr-field">{{localize "resources-n-reputation.SystemDisposition"}}
+        <select data-tier-native>{{#each nativeChoices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      <div class="rr-tier-actions">
+        <a class="rr-icon-button" role="button" tabindex="0" data-tier-settings aria-label="{{localize "resources-n-reputation.DispositionSettings"}}" aria-expanded="false"><i class="fa-solid fa-gear" aria-hidden="true"></i></a>
+        {{#if removable}}<a class="rr-icon-button rr-danger" role="button" tabindex="0" data-remove-disposition aria-label="{{localize "resources-n-reputation.RemoveDisposition"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>{{/if}}
+      </div>
+    </div>
+    <div class="rr-tier-settings-panel" hidden>
+      <label class="rr-field rr-tier-background">{{localize "resources-n-reputation.IconBackdrop"}}
+        <select data-tier-backdrop>
+          <option value="colour">{{localize "resources-n-reputation.DispositionColour"}}</option>
+          <option value="transparent" {{#if transparent}}selected{{/if}}>{{localize "resources-n-reputation.Transparent"}}</option>
+        </select>
+      </label>
+      <label class="rr-check" data-tier-limit-control hidden>
+        <input type="checkbox" data-tier-maximum {{checked maximum}}> {{localize "resources-n-reputation.Maximum"}}
+      </label>
+    </div>
+    <input type="text" data-faction-consequence value="{{consequence}}" maxlength="300" placeholder="{{localize "resources-n-reputation.ConsequencePlaceholder"}}" aria-label="{{localize "resources-n-reputation.Consequence"}}">
+  </fieldset>
+{{/inline}}
+{{#*inline "consequenceRow"}}
+  <label class="rr-field" data-tier-consequence="{{key}}">
+    <span data-tier-label>{{name}}</span>
+    <input type="text" value="{{consequence}}" maxlength="300" placeholder="{{localize "resources-n-reputation.ConsequencePlaceholder"}}">
+  </label>
+{{/inline}}
+{{#*inline "editorArtwork"}}
+  {{#if (and member (not defaults))}}
+    <span class="rr-crop rr-framing-viewport rr-portrait-viewport"><span class="rr-art-layer"><img src="{{entry.icon}}" alt="" draggable="false"></span></span>
+  {{else}}
+    <span class="rr-crop"><img src="{{entry.icon}}" alt="" draggable="false"></span>
+  {{/if}}
+{{/inline}}
+<div class="rr-entity-editor">
+  {{#if defaults}}
+    <fieldset class="rr-member-reputation">
+      <legend>{{localize "resources-n-reputation.Reputation"}}</legend>
+      <div class="rr-counter-heading">
+        <span class="rr-disposition">{{> rrDispositionIcon defaultReputation}}<span class="rr-disposition-label">{{defaultReputation.meter.disposition}}</span></span>
+        {{> rrValue defaultReputation}}
+      </div>
+      {{> rrRail defaultReputation}}
+      <input type="hidden" name="memberReputation" value="{{entry.value}}">
+      <label class="rr-check"><input type="checkbox" name="inheritFactionScore" {{checked inheritFactionScore}}> {{localize "resources-n-reputation.UseFactionScoreForNewMembers"}}</label>
+    </fieldset>
+  {{/if}}
+  {{#unless defaults}}
+    <div class="rr-edit-identity">
+      <div class="rr-art-slot">
+        <button type="button" class="rr-edit-preview-art rr-art-picker {{#if member}}rr-edit-portrait{{/if}}"
+          data-pick-image="icon" data-default-image="{{fallbackIcon}}" aria-label="{{#if member}}{{localize "resources-n-reputation.ChangePortrait"}}{{else}}{{localize "resources-n-reputation.ChangeIcon"}}{{/if}}">
+          {{> editorArtwork}}
+        </button>
+        {{#if member}}
+          <button type="button" class="rr-frame-control rr-frame-reset" data-portrait-reset aria-label="{{localize "resources-n-reputation.ResetPortraitFraming"}}"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>
+          <input type="hidden" name="portraitX" value="{{entry.portrait.x}}">
+          <input type="hidden" name="portraitY" value="{{entry.portrait.y}}">
+          <input type="hidden" name="portraitScale" value="{{entry.portrait.scale}}">
+        {{/if}}
+      </div>
+      <div class="rr-edit-fields">
+        <label class="rr-field">{{localize "resources-n-reputation.Name"}} <input type="text" name="name" value="{{entry.name}}" maxlength="120" required autofocus></label>
+        <label class="rr-field">{{localize "resources-n-reputation.ShortDescription"}} <input type="text" name="shortDescription" value="{{entry.shortDescription}}" maxlength="220" placeholder="{{localize "resources-n-reputation.ShownBeneathTheName"}}"></label>
+        {{#if member}}
+          <div class="rr-field">
+            <span>{{localize "resources-n-reputation.LinkedActor"}}</span>
+            <input type="hidden" name="linkedActor" value="{{actorId}}">
+            <div class="rr-actor-drop" role="group" aria-label="{{localize "resources-n-reputation.LinkedActor"}}">
+              <span data-actor-placeholder>{{localize "resources-n-reputation.DropAnActorHere"}}</span>
+              <a data-linked-actor role="button" tabindex="0" hidden><img alt=""><span></span></a>
+              <a data-unlink-actor class="rr-icon-button" role="button" tabindex="0" aria-label="{{localize "resources-n-reputation.UnlinkActor"}}" hidden><i class="fa-solid fa-link-slash" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        {{/if}}
+      </div>
+    </div>
+  {{/unless}}
+  <input type="hidden" name="icon" value="{{entry.icon}}">
+
+  {{#if faction}}
+    <details class="rr-editor-section">
+      <summary>{{localize "resources-n-reputation.FactionBanner"}}</summary>
+      <input type="hidden" name="bannerImage" value="{{entry.banner.image}}">
+      <input type="hidden" name="bannerX" value="{{entry.banner.x}}"><input type="hidden" name="bannerY" value="{{entry.banner.y}}"><input type="hidden" name="bannerScale" value="{{entry.banner.scale}}">
+      <div class="rr-banner-sample">
+        <button type="button" class="rr-banner-preview rr-art-picker" data-pick-image="bannerImage" aria-label="{{localize "resources-n-reputation.ChangeBannerImage"}}">
+          <span class="rr-framing-viewport" hidden><span class="rr-art-layer"><img alt="" draggable="false"></span></span>
+          <i class="fa-solid fa-image rr-banner-picker-icon" aria-hidden="true"></i>
+        </button>
+        <div class="rr-banner-sample-overlay" aria-hidden="true">
+          <div class="rr-banner-head">
+            <span class="rr-art rr-banner-sample-art"><span class="rr-crop"><img src="{{entry.icon}}" alt=""></span><span class="rr-tier-frame" hidden></span></span>
+            <div class="rr-entry-identity">
+              <h2 class="rr-entity-name" data-banner-name></h2>
+              <p class="rr-short-description" data-banner-description></p>
+            </div>
+            <span class="rr-disposition-icon {{#if bannerMeter.dispositionTransparent}}rr-disposition-transparent{{/if}}" style="--rr-disposition-colour: {{bannerMeter.dispositionColour}}"><img src="{{bannerMeter.dispositionIcon}}" alt=""></span>
+            <strong class="rr-value">{{bannerMeter.label}}</strong>
+          </div>
+          <div class="rr-banner-meter">
+            <div class="rr-meter rr-meter-reputation {{#if bannerMeter.openLeft}}rr-open-left{{/if}} {{#if bannerMeter.openRight}}rr-open-right{{/if}}" style="--rr-start: {{bannerMeter.start}}%; --rr-end: {{bannerMeter.end}}%">
+              <div class="rr-meter-track"><span class="rr-meter-fill"></span></div>
+              <span class="rr-meter-zero"></span>
+              {{#each bannerMeter.dispositions}}<span class="rr-banner-sample-marker rr-disposition-icon {{#if transparent}}rr-disposition-transparent{{/if}}" style="--rr-mark: {{position}}%; --rr-disposition-colour: {{colour}}"><img src="{{icon}}" alt=""></span>{{/each}}
+            </div>
+          </div>
+        </div>
+        <button type="button" class="rr-frame-control rr-frame-remove" data-clear-banner aria-label="{{localize "resources-n-reputation.RemoveBannerImage"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+        <button type="button" class="rr-frame-control rr-frame-reset" data-banner-reset aria-label="{{localize "resources-n-reputation.ResetBannerFraming"}}"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>
+      </div>
+    </details>
+  {{/if}}
+
+  {{#if resource}}
+  <fieldset>
+    <legend>{{localize "resources-n-reputation.Counter"}}</legend>
+      <div class="rr-edit-grid">
+        <label class="rr-field">{{localize "resources-n-reputation.Display"}}
+          <select name="mode">{{#each modes}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </label>
+        <label class="rr-field" data-when-manual>{{localize "resources-n-reputation.CurrentValue"}} <input type="number" name="value" value="{{entry.value}}" step="1" required></label>
+        <label class="rr-field" data-for-mode="goal milestones levels">{{localize "resources-n-reputation.Goal"}} <input type="number" name="target" value="{{entry.target}}" min="1" step="1" required></label>
+        <label class="rr-field" data-for-mode="balance">{{localize "resources-n-reputation.Minimum"}} <input type="number" name="min" value="{{entry.min}}" max="0" step="1" placeholder="{{localize "resources-n-reputation.Unlimited"}}"></label>
+        <label class="rr-field" data-for-mode="balance">{{localize "resources-n-reputation.Maximum"}} <input type="number" name="max" value="{{entry.max}}" min="0" step="1" placeholder="{{localize "resources-n-reputation.Unlimited"}}"></label>
+      </div>
+      {{#each stageEditors}}
+        <fieldset class="rr-stage-editor" data-stage-editor="{{mode}}" data-for-mode="{{mode}}" hidden>
+          <legend>{{title}}</legend>
+          <div class="rr-stage-rows">
+            {{#each rows}}{{> stageRow this}}{{/each}}
+          </div>
+          <p class="hint">{{localize "resources-n-reputation.QuarterMarksAreUsedWhenNoThresholdsAreSet"}}</p>
+          <button type="button" data-add-stage><i class="fa-solid fa-plus" aria-hidden="true"></i> {{addLabel}}</button>
+          <template>{{> stageRow}}</template>
+        </fieldset>
+      {{/each}}
+      {{#if swade}}
+        <label class="rr-check"><input type="checkbox" name="linkEnabled" {{checked entry.link}} {{#unless canLink}}disabled{{/unless}}> {{localize "resources-n-reputation.CountItemsFromSWADEInventories"}}</label>
+        <div class="rr-inventory-fields" data-for-link hidden>
+          <div class="rr-edit-grid">
+            <label class="rr-field">{{localize "resources-n-reputation.ItemName"}} <input type="text" name="linkName" value="{{entry.link.name}}" placeholder="{{localize "resources-n-reputation.ExactName"}}"></label>
+            {{#if exposeFlags}}
+              <label class="rr-field">{{localize "resources-n-reputation.BetterEffectsFlag"}} <input type="text" name="linkFlag" value="{{entry.link.flag}}" placeholder="{{localize "resources-n-reputation.EGGold"}}"></label>
+            {{/if}}
+          </div>
+          {{#if exposeFlags}}<p class="hint">{{localize "resources-n-reputation.ItemsCanMatchByNameOrFlag"}}</p>{{/if}}
+          <fieldset class="rr-inventory-choices">
+            <legend>{{localize "resources-n-reputation.InventoriesAndContainers"}}</legend>
+            {{#each sources}}
+              <details {{#if open}}open{{/if}}>
+                <summary>{{label}}</summary>
+                {{#each entries}}<label class="rr-check"><input type="checkbox" name="sources" value="{{id}}" {{checked checked}}> {{label}}</label>{{/each}}
+              </details>
+            {{/each}}
+          </fieldset>
+        </div>
+      {{/if}}
+  </fieldset>
+  {{/if}}
+
+  <details class="rr-editor-section" {{#if defaults}}open{{/if}}>
+    <summary>{{localize "resources-n-reputation.Appearance"}}</summary>
+    <div class="rr-appearance-editor">
+      <div class="rr-edit-preview">
+        <span class="rr-edit-preview-art {{#if (and member (not defaults))}}rr-edit-portrait{{/if}}">
+          {{> editorArtwork}}
+          <span class="rr-tier-frame" aria-hidden="true" hidden></span>
+        </span>
+        <strong class="rr-edit-preview-name" aria-hidden="true"></strong>
+      </div>
+      <div class="rr-edit-grid">
+        <div class="rr-image-field rr-appearance-backdrop">
+          <label class="rr-field">{{localize "resources-n-reputation.ArtworkBackdrop"}} <select name="backdropMode"><option value="default">{{localize "resources-n-reputation.Default"}}</option><option value="none" {{#if noBackdrop}}selected{{/if}}>{{localize "resources-n-reputation.Transparent"}}</option><option value="color" {{#if customBackdrop}}selected{{/if}}>{{localize "resources-n-reputation.CustomColour"}}</option></select></label>
+          <label class="rr-field" data-backdrop-colour>{{localize "resources-n-reputation.Colour"}} <input type="color" name="backdropColour" value="{{#if customBackdrop}}{{customBackdrop}}{{else}}#817264{{/if}}"></label>
+        </div>
+        <label class="rr-field">{{localize "resources-n-reputation.BorderEffect"}} <select name="border">{{#each borders}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label class="rr-field">{{localize "resources-n-reputation.BorderColour"}} <input type="color" name="borderColour" value="{{style.borderColour}}"></label>
+        <label class="rr-check"><input type="checkbox" name="inset" {{checked style.inset}}> {{localize "resources-n-reputation.InnerAura"}}</label>
+        <label class="rr-check"><input type="checkbox" name="useNameColour" {{checked style.useNameColour}}> {{localize "resources-n-reputation.UseNameColour"}}</label>
+        <label class="rr-field">{{localize "resources-n-reputation.NameColourPreset"}} <select name="namePreset"><option value="">{{localize "resources-n-reputation.Custom"}}</option>{{#each presets}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label class="rr-field">{{localize "resources-n-reputation.NameColour"}} <span class="rr-inline-colour"><input type="text" name="nameColourText" value="{{style.nameColour}}" maxlength="7" spellcheck="false"><input type="color" name="nameColour" value="{{style.nameColour}}" aria-label="{{localize "resources-n-reputation.PickNameColour"}}"></span></label>
+        <label class="rr-field">{{localize "resources-n-reputation.TextShadow"}} <select name="shadow">{{#each shadows}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label class="rr-field">{{localize "resources-n-reputation.ShadowColour"}} <input type="color" name="shadowColour" value="{{style.shadowColour}}"></label>
+        <label class="rr-field" data-glitch-control>{{localize "resources-n-reputation.GlitchColour1"}} <input type="color" name="glitch1" value="{{style.glitch1}}"></label>
+        <label class="rr-field" data-glitch-control>{{localize "resources-n-reputation.GlitchColour2"}} <input type="color" name="glitch2" value="{{style.glitch2}}"></label>
+      </div>
+    </div>
+    <button type="button" data-reset-appearance><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{localize "resources-n-reputation.ResetAppearance"}}</button>
+  </details>
+
+  {{#unless resource}}
+    <details class="rr-editor-section rr-disposition-editor">
+      <summary>{{localize "resources-n-reputation.Disposition"}}</summary>
+      {{#if faction}}
+        <div class="rr-disposition-rows">{{#each dispositions}}{{> dispositionRow}}{{/each}}</div>
+        <button type="button" data-add-disposition><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "resources-n-reputation.AddDisposition"}}</button>
+        <template data-tier-template>{{> dispositionRow newDisposition}}</template>
+      {{else}}
+        <div class="rr-edit-fields">{{#each dispositions}}{{> consequenceRow}}{{/each}}</div>
+      {{/if}}
+    </details>
+  {{/unless}}
+  {{#if (and faction (or canAddRelationship relationships))}}
+    <details class="rr-editor-section rr-relationship-editor">
+      <summary>{{localize "resources-n-reputation.FactionRelationships"}}</summary>
+      <div class="rr-relationship-rows">{{#each relationships}}{{> relationshipRow this}}{{/each}}</div>
+      {{#if canAddRelationship}}<button type="button" data-add-relation><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "resources-n-reputation.AddRelationship"}}</button>{{/if}}
+      <template>{{> relationshipRow options=targetOptions}}</template>
+    </details>
+  {{/if}}
+  {{#unless resource}}
+    <details class="rr-editor-section">
+      <summary>{{localize "resources-n-reputation.PlayerVisibility"}}</summary>
+      <div class="rr-edit-fields">
+        <label class="rr-check"><input type="checkbox" name="hideReputation" {{checked cover.hidden}}> {{localize "resources-n-reputation.HideFromPlayers"}}</label>
+        <label class="rr-check"><input type="checkbox" name="disguiseName" {{checked cover.name}}> {{localize "resources-n-reputation.DisplayAsUnidentified"}}</label>
+        <label class="rr-check"><input type="checkbox" name="disguiseArt" {{checked cover.art}}> {{localize "resources-n-reputation.HatchTheArtwork"}}</label>
+        <label class="rr-check"><input type="checkbox" name="disguiseDescription" {{checked cover.description}}> {{localize "resources-n-reputation.HideDescriptions"}}</label>
+      </div>
+    </details>
+  {{/unless}}
+  {{#unless defaults}}<div class="rr-description-editor">
+    <span class="rr-field">{{localize "resources-n-reputation.FullDescription"}}</span>
+    <prose-mirror name="description" toggled editable="true" data-rr-description="{{entry.description}}" aria-label="{{localize "resources-n-reputation.Description"}}">{{{entry.description}}}</prose-mirror>
+  </div>{{/unless}}
+</div>

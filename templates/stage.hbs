@@ -1,0 +1,11 @@
+<div class="rr-stage-details">
+  <div class="rr-stage-meta">
+    <p>{{thresholdLabel}} <strong>{{value}}</strong></p>
+    <p class="rr-stage-status {{#if reached}}rr-stage-reached{{/if}}">
+      {{#if reached}}<i class="fa-solid fa-check" aria-hidden="true"></i> {{localize "resources-n-reputation.Reached"}}{{else}}{{localize "resources-n-reputation.Upcoming"}}{{/if}}
+    </p>
+  </div>
+  {{#if consequence}}
+    <p class="rr-stage-consequence-text">{{consequence}}</p>
+  {{/if}}
+</div>

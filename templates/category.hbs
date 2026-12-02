@@ -1,0 +1,17 @@
+<label class="rr-field">{{localize "resources-n-reputation.CategoryName"}}
+  <input type="text" name="name" value="{{category.name}}" placeholder="{{#if actor}}{{current.name}}{{else}}{{localize "resources-n-reputation.EnterAName"}}{{/if}}" maxlength="100" {{#unless actor}}required{{/unless}}>
+</label>
+<div class="rr-image-field">
+  <input type="hidden" name="icon" value="{{category.icon}}">
+  <button type="button" class="rr-art-picker" data-pick-image="icon" data-default-image="{{current.icon}}" aria-label="{{localize "resources-n-reputation.ChangeIcon"}}"><img class="rr-category-portrait" src="{{current.icon}}" alt=""></button>
+</div>
+<fieldset>
+  <legend>{{localize "resources-n-reputation.WhoCanObserveThisCategory"}}</legend>
+  <label class="rr-check"><input type="checkbox" name="all" {{checked category.access.all}}> {{localize "resources-n-reputation.AllPlayers"}}</label>
+  <div class="rr-category-access" data-category-access {{#if category.access.all}}hidden{{/if}}>
+    {{#if actor}}<label class="rr-check"><input type="checkbox" name="owners" {{checked category.access.owners}}> {{localize "resources-n-reputation.ThisCharactersOwnersAndAssignedPlayers"}}</label>{{/if}}
+    {{#each users}}
+      <label class="rr-check"><input type="checkbox" name="users" value="{{id}}" {{checked checked}}> {{name}}{{#if character}} <small>{{character}}</small>{{/if}}</label>
+    {{/each}}
+  </div>
+</fieldset>

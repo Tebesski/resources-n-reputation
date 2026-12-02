@@ -1,0 +1,5 @@
+<label class="rr-field">{{label}} <input type="number" name="value" value="{{value}}" step="1" required autofocus></label>
+{{#unless scoreOnly}}
+<label class="rr-field">{{localize "resources-n-reputation.Reason"}} <textarea name="reason" rows="3" maxlength="500" placeholder="{{localize "resources-n-reputation.Optional"}}"></textarea></label>
+<label class="rr-check"><input type="checkbox" name="shared"> {{localize "resources-n-reputation.ShowThisReasonToPlayersWhoCanViewThe"}}</label>
+{{/unless}}

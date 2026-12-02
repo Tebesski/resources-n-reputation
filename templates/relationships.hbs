@@ -1,0 +1,8 @@
+<div class="rr-relationship-prompt">
+  {{#each choices}}
+    <label class="rr-relationship-choice">
+      <input type="checkbox" name="suggestions" value="{{id}}" {{#if available}}checked{{else}}disabled{{/if}}>
+      <span><strong>{{name}} {{amount}}</strong><small>{{#if available}}{{reason}}{{else}}{{localize "resources-n-reputation.FactionUnavailable"}}{{/if}}</small></span>
+    </label>
+  {{/each}}
+</div>

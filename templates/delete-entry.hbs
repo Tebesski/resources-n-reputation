@@ -1,0 +1,9 @@
+<div class="rr-copy-destinations">
+  <p>{{localize "resources-n-reputation.DeleteFromParty" entry=entry.name}}</p>
+  <label class="rr-check"><input type="checkbox" name="removeFromPCs"> {{localize "resources-n-reputation.RemoveFromPCs"}}</label>
+  <div class="rr-sync-appearance">
+    {{#each players}}
+      <label class="rr-check"><input type="checkbox" name="players" value="{{id}}" checked disabled> {{name}}</label>
+    {{/each}}
+  </div>
+</div>

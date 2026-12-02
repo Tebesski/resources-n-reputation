@@ -1,0 +1,13 @@
+<div class="rr-disposition-settings">
+  {{#each dispositions}}
+    <fieldset>
+      <legend>{{name}} <small>{{localize "resources-n-reputation.FromThreshold" minimum=min}}</small></legend>
+      <label class="rr-field">{{localize "resources-n-reputation.Name"}} <input type="text" name="{{key}}-name" value="{{value.name}}" placeholder="{{name}}" maxlength="60"></label>
+      <div class="rr-image-field">
+        <input type="hidden" name="{{key}}-icon" value="{{value.icon}}">
+        <button type="button" class="rr-art-picker" data-pick-image="{{key}}-icon" data-default-image="{{icon}}" aria-label="{{localize "resources-n-reputation.ChangeNamedIcon" entry=name}}"><img class="rr-category-portrait" data-image-preview src="{{#if value.icon}}{{value.icon}}{{else}}{{icon}}{{/if}}" alt=""></button>
+        <label class="rr-field">{{localize "resources-n-reputation.Colour"}} <input type="color" name="{{key}}-colour" value="{{value.colour}}"></label>
+      </div>
+    </fieldset>
+  {{/each}}
+</div>

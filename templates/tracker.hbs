@@ -1,0 +1,264 @@
+{{#*inline "categoryButton"}}
+  <div class="rr-category-row" {{#if draggable}}data-rr-drop="category" data-id="{{id}}"{{/if}}>
+    {{#if draggable}}<span class="rr-grip" draggable="true" data-rr-drag="category" data-id="{{id}}" title="{{localize "resources-n-reputation.DragCategory"}}"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>{{/if}}
+    <button type="button" class="rr-category-button {{#if locked}}rr-locked{{/if}}" data-action="selectCategory" data-id="{{id}}" aria-pressed="{{selected}}" {{#if locked}}disabled aria-label="{{localize "resources-n-reputation.LockedCategory" entry=name}}"{{/if}}>
+      <img src="{{icon}}" alt="" draggable="false">
+      <span>{{name}}</span>
+      {{#if locked}}<i class="fa-solid fa-lock" aria-hidden="true"></i>{{/if}}
+    </button>
+  </div>
+{{/inline}}
+
+{{#*inline "entryControls"}}
+  <div class="rr-entry-actions">
+    <button type="button" class="rr-icon-button rr-history-button {{#if hasSuggestions}}rr-history-pending{{/if}}" data-action="history" data-id="{{id}}" data-tooltip="{{#if hasSuggestions}}{{localize "resources-n-reputation.ReviewSuggestedRelationshipChanges"}}{{else}}{{localize "resources-n-reputation.ChangeHistory"}}{{/if}}" aria-label="{{localize "resources-n-reputation.HistoryFor" entry=name}}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>
+    {{#if gm}}
+      {{#if canSynchronise}}<button type="button" class="rr-icon-button" data-action="synchronise" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.SynchroniseWithPlayerCharacters"}}" aria-label="{{localize "resources-n-reputation.SynchroniseNamed" entry=name}}"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button>{{/if}}
+      <button type="button" class="rr-icon-button" data-action="editEntry" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.EditNamed" entry=name}}" aria-label="{{localize "resources-n-reputation.EditNamed" entry=name}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+      <button type="button" class="rr-icon-button" data-action="copyEntry" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.CopyNamed" entry=name}}" aria-label="{{localize "resources-n-reputation.CopyNamed" entry=name}}"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+      <button type="button" class="rr-icon-button rr-danger" data-action="deleteEntry" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.DeleteNamed" entry=name}}" aria-label="{{localize "resources-n-reputation.DeleteNamed" entry=name}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+    {{/if}}
+  </div>
+{{/inline}}
+
+{{#*inline "unlocked"}}
+  {{#if unlocked}}
+    <ol class="rr-unlocked" role="list" aria-label="{{localize "resources-n-reputation.ReachedThresholds"}}">
+      {{#each unlocked}}
+        <li>
+          <span class="rr-unlocked-marker{{#if @first}}{{#unless (and @last ../finishedTimeline)}} rr-unlocked-start{{/unless}}{{/if}}" aria-hidden="true">
+            {{#if (and @last ../finishedTimeline)}}<i class="fa-solid fa-flag-checkered"></i>
+            {{else}}{{#unless @first}}<span class="rr-unlocked-ring"></span>{{/unless}}{{/if}}
+          </span>
+          <strong>{{name}}</strong>
+          {{#if consequence}}<p>{{consequence}}</p>{{/if}}
+        </li>
+      {{/each}}
+    </ol>
+  {{/if}}
+{{/inline}}
+
+{{#*inline "art"}}
+  <span class="rr-art {{#if disguiseArt}}rr-disguised-art{{/if}} {{#if transparentArt}}rr-transparent-art{{/if}}" {{#if backdrop}}style="--rr-art-backdrop: {{backdrop}}"{{/if}}>
+    <span class="rr-crop {{#if portrait}}rr-framing-viewport rr-portrait-viewport{{/if}}" {{#if portrait}}style="--rr-pan-x: {{portrait.x}}%; --rr-pan-y: {{portrait.y}}%; --rr-art-zoom: {{portrait.scale}}"{{/if}}>
+      <span class="rr-art-layer">
+        <img src="{{icon}}" alt="" draggable="false">
+        {{#if disguiseArt}}<span class="rr-art-hatch" aria-hidden="true"></span>{{/if}}
+      </span>
+    </span>
+    <span class="rr-tier-frame" aria-hidden="true" hidden></span>
+  </span>
+{{/inline}}
+
+{{#*inline "sources"}}
+  {{#if inventory}}
+    <ul class="rr-sources" aria-label="{{localize "resources-n-reputation.InventorySources"}}">
+      {{#each inventory.sources}}<li><i class="fa-solid fa-box-archive" aria-hidden="true"></i> {{this}}</li>{{/each}}
+      {{#if inventory.missing}}<li>{{localize "resources-n-reputation.SomeInventoriesAreUnavailable"}}</li>{{/if}}
+      {{#if inventory.flagUnavailable}}<li>{{localize "resources-n-reputation.BetterEffectsFlagTrackingIsUnavailable"}}</li>{{/if}}
+    </ul>
+  {{/if}}
+{{/inline}}
+
+{{#*inline "detailsHit"}}
+  <button type="button" class="rr-details-hit" data-action="describe" data-id="{{id}}" aria-label="{{localize "resources-n-reputation.DetailsFor" entry=name}}"></button>
+{{/inline}}
+
+{{#*inline "entryRow"}}
+  <article class="rr-entry-row {{#if member}}rr-member{{else}}rr-resource{{/if}}" data-rr-style="{{style}}"
+           {{#if factionId}}data-faction="{{factionId}}"{{/if}}
+           {{#if gm}}data-rr-drop="{{#if member}}member{{else}}entry{{/if}}" data-id="{{id}}"{{/if}}>
+    {{#if gm}}
+      <span class="rr-grip" draggable="true" data-rr-drag="{{#if member}}member{{else}}entry{{/if}}" data-id="{{id}}" {{#if factionId}}data-faction="{{factionId}}"{{/if}} title="{{localize "resources-n-reputation.Drag"}} {{name}}"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>
+    {{/if}}
+    <div class="rr-info">
+      {{> art}}
+      <div class="rr-entry-identity">
+        <strong class="rr-entity-name">{{name}}</strong>
+        {{#if shortDescription}}<p class="rr-short-description">{{shortDescription}}</p>{{/if}}
+        {{> sources}}
+      </div>
+      {{> detailsHit}}
+    </div>
+    <div class="rr-counter">
+      <div class="rr-counter-heading">
+        {{#if meter.disposition}}<span class="rr-disposition">{{> rrDispositionIcon}}<span class="rr-disposition-label">{{meter.disposition}}</span></span>{{/if}}
+        {{#if fixed}}<i class="fa-solid fa-link rr-linked" data-tooltip="{{localize "resources-n-reputation.CalculatedFromSWADEInventories"}}" aria-label="{{localize "resources-n-reputation.CalculatedFromSWADEInventories"}}"></i>{{/if}}
+        {{#if meter.status}}<span class="rr-meter-status">{{meter.status}}</span>{{/if}}
+        {{> rrValue}}
+      </div>
+      {{> rrRail}}
+    </div>
+    {{> entryControls}}
+    {{> unlocked}}
+  </article>
+{{/inline}}
+
+<div class="rr-layout">
+  {{#if loading}}
+    <p class="rr-empty">{{localize "resources-n-reputation.TheGMCanInitializeTheTrackersByJoiningThis"}}</p>
+  {{else}}
+    <aside class="rr-sidebar" aria-label="{{localize "resources-n-reputation.Categories"}}">
+      <div class="rr-party">{{> categoryButton party}}</div>
+      {{#if (and gm resource)}}
+        <div class="rr-sidebar-actions">
+          <button type="button" data-action="addCategory" data-tooltip="{{localize "resources-n-reputation.NewCategory"}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "resources-n-reputation.Category"}}</button>
+          <button type="button" class="rr-icon-button" data-action="addGroup" data-tooltip="{{localize "resources-n-reputation.NewSupercategory"}}" aria-label="{{localize "resources-n-reputation.NewSupercategory"}}"><i class="fa-solid fa-folder-plus" aria-hidden="true"></i></button>
+        </div>
+      {{/if}}
+      <div class="rr-sidebar-list">
+        {{#each sections}}
+          {{#if group}}
+            {{#if visible}}
+              <section class="rr-category-group" data-id="{{id}}">
+                <div class="rr-group-heading" {{#if (and ../gm ../resource)}}data-rr-drop="group" data-id="{{id}}"{{/if}}>
+                  {{#if (and ../gm ../resource)}}<span class="rr-grip" draggable="true" data-rr-drag="group" data-id="{{id}}" title="{{localize "resources-n-reputation.DragSupercategory"}}"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>{{/if}}
+                  <h2>{{name}}</h2>
+                  {{#if (and ../gm ../resource)}}
+                    <button type="button" class="rr-icon-button" data-action="editGroup" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.RenameNamed" entry=name}}" aria-label="{{localize "resources-n-reputation.RenameNamed" entry=name}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                    <button type="button" class="rr-icon-button rr-danger" data-action="deleteGroup" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.RemoveNamed" entry=name}}" aria-label="{{localize "resources-n-reputation.RemoveNamed" entry=name}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                  {{/if}}
+                </div>
+                <div class="rr-group-children">{{#each children}}{{> categoryButton this}}{{/each}}</div>
+              </section>
+            {{/if}}
+          {{else}}
+            {{> categoryButton category}}
+          {{/if}}
+        {{/each}}
+        {{#if (and gm resource)}}<div class="rr-root-drop" data-rr-drop="sidebar" data-id="root-end" aria-hidden="true"></div>{{/if}}
+      </div>
+    </aside>
+
+    <div class="rr-workspace">
+      <header class="rr-heading">
+        {{#if (and gm current.party)}}
+          <button type="button" class="rr-party-icon" data-action="editPartyIcon" data-tooltip="{{localize "resources-n-reputation.ChangePartyIcon"}}" aria-label="{{localize "resources-n-reputation.ChangePartyIcon"}}"><img src="{{current.icon}}" alt=""></button>
+        {{else}}
+          <img src="{{current.icon}}" alt="">
+        {{/if}}
+        <h1>{{current.name}}</h1>
+        {{#if gm}}
+          <div class="rr-transfer-actions">
+            <button type="button" class="rr-icon-button" data-action="exportTrackers" data-tooltip="{{localize "resources-n-reputation.ExportTrackers"}}" aria-label="{{localize "resources-n-reputation.ExportTrackers"}}"><i class="fa-solid fa-file-export" aria-hidden="true"></i></button>
+            <button type="button" class="rr-icon-button" data-action="importTrackers" data-tooltip="{{localize "resources-n-reputation.ImportTrackers"}}" aria-label="{{localize "resources-n-reputation.ImportTrackers"}}"><i class="fa-solid fa-file-import" aria-hidden="true"></i></button>
+          </div>
+        {{/if}}
+        <div class="rr-search">
+          <input type="search" name="query" aria-label="{{#if resource}}{{localize "resources-n-reputation.FilterResourcesOnThisPage"}}{{else}}{{localize "resources-n-reputation.FilterMembersOnThisPage"}}{{/if}}"
+            placeholder="{{localize "resources-n-reputation.Search"}}" autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </div>
+        {{#if (and gm (not current.party))}}
+          <button type="button" class="rr-icon-button" data-action="editCategory" data-tooltip="{{localize "resources-n-reputation.CategorySettings"}}" aria-label="{{localize "resources-n-reputation.CategorySettings"}}"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+          {{#if resource}}<button type="button" class="rr-icon-button rr-danger" data-action="deleteCategory" data-tooltip="{{localize "resources-n-reputation.DeleteCategory"}}" aria-label="{{localize "resources-n-reputation.DeleteCategory"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+        {{/if}}
+      </header>
+
+      {{#if showTabs}}
+        <nav class="rr-tabs {{#unless resource}}rr-tabs-factions{{/unless}}" aria-label="{{#if resource}}{{localize "resources-n-reputation.ResourceCategories"}}{{else}}{{localize "resources-n-reputation.Factions"}}{{/if}}">
+          {{#each tabs}}
+            <div class="rr-tab {{#if selected}}rr-tab-selected{{/if}}" {{#if (and ../gm (not ../resource))}}data-rr-drop="faction" data-id="{{id}}"{{/if}}>
+              <button type="button" data-action="selectTab" data-id="{{id}}" aria-pressed="{{selected}}"
+                      {{#if (and ../gm (not ../resource))}}draggable="true" data-rr-drag="faction"{{/if}}>
+                {{#if icon}}<span class="rr-tab-art {{#if disguiseArt}}rr-disguised-art{{/if}}" {{#if backdrop}}style="--rr-art-backdrop: {{backdrop}}"{{/if}}><img src="{{icon}}" alt="" draggable="false">{{#if disguiseArt}}<span class="rr-art-hatch" aria-hidden="true"></span>{{/if}}</span>{{/if}}
+                <span class="rr-tab-label"><span>{{name}}</span>{{#unless ../resource}}<span class="rr-tab-label-size" aria-hidden="true">{{name}}</span>{{/unless}}</span>
+              </button>
+              {{#if (and ../resource ../gm selected)}}
+                <button type="button" class="rr-icon-button" data-action="editTab" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.RenameTab"}}" aria-label="{{localize "resources-n-reputation.RenameTab"}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="rr-icon-button rr-danger" data-action="deleteTab" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.DeleteTab"}}" aria-label="{{localize "resources-n-reputation.DeleteTab"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              {{/if}}
+            </div>
+          {{/each}}
+          {{#if gm}}<button type="button" class="rr-icon-button rr-add-tab" data-action="addTab" aria-label="{{#if resource}}{{localize "resources-n-reputation.NewTab"}}{{else}}{{localize "resources-n-reputation.NewFaction"}}{{/if}}" data-tooltip="{{#if resource}}{{localize "resources-n-reputation.NewResourceCategory"}}{{else}}{{localize "resources-n-reputation.NewFaction"}}{{/if}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>{{/if}}
+        </nav>
+      {{/if}}
+
+      <main class="rr-main {{#unless resource}}rr-main-reputation{{/unless}}">
+        {{#if resource}}
+          {{#if activeTab}}
+            {{#if gm}}
+              <div class="rr-main-actions"><button type="button" class="rr-primary" data-action="addEntry"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "resources-n-reputation.AddResource"}}</button></div>
+            {{/if}}
+            <div class="rr-entries">
+              {{#each entries}}{{> entryRow}}{{else}}<p class="rr-empty">{{localize "resources-n-reputation.NoResourcesInThisCategory"}}</p>{{/each}}
+            </div>
+          {{else}}
+            <p class="rr-empty">{{localize "resources-n-reputation.NoResourceCategories"}}</p>
+          {{/if}}
+        {{else}}
+          {{#with faction}}
+            <section class="rr-faction-banner {{#if banner.image}}rr-banner-with-image{{/if}}" data-rr-style="{{style}}">
+              {{#if banner.image}}
+                <div class="rr-banner-image rr-framing-viewport {{#if disguiseArt}}rr-disguised-art{{/if}}" aria-hidden="true"
+                  style="--rr-pan-x: {{banner.x}}%; --rr-pan-y: {{banner.y}}%; --rr-art-zoom: {{banner.scale}}">
+                  <span class="rr-art-layer">
+                    <img src="{{banner.image}}" alt="" draggable="false">
+                    {{#if disguiseArt}}<span class="rr-art-hatch"></span>{{/if}}
+                  </span>
+                </div>
+              {{/if}}
+              <div class="rr-banner-head">
+                <div class="rr-info">
+                  {{> art}}
+                  <div class="rr-entry-identity">
+                    <h2 class="rr-entity-name">{{name}}</h2>
+                    {{#if shortDescription}}<p class="rr-short-description">{{shortDescription}}</p>{{/if}}
+                  </div>
+                  {{> detailsHit}}
+                  {{> rrDispositionIcon}}
+                </div>
+                <div class="rr-banner-controls">{{> rrValue}}{{> entryControls}}</div>
+              </div>
+              <div class="rr-banner-meter">{{> rrRail}}</div>
+            </section>
+            {{#if gm}}
+              <div class="rr-main-actions rr-member-actions" data-rr-member-faction="{{id}}">
+                <button type="button" class="rr-primary" data-action="addEntry" data-faction="{{id}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "resources-n-reputation.AddMember"}}</button>
+                <button type="button" class="rr-icon-button rr-configure-members" data-action="configureMembers" data-faction="{{id}}" aria-label="{{localize "resources-n-reputation.ConfigureMembers"}}" data-tooltip="{{localize "resources-n-reputation.ConfigureMembers"}}"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+              </div>
+            {{/if}}
+          {{/with}}
+          {{#if faction}}
+            <div class="rr-entries" {{#if gm}}data-rr-member-faction="{{faction.id}}"{{/if}}>
+              {{#each entries}}{{> entryRow}}{{else}}<p class="rr-empty">{{localize "resources-n-reputation.NoMembersInThisFaction"}}</p>{{/each}}
+            </div>
+          {{else}}
+            <p class="rr-empty">{{localize "resources-n-reputation.NoFactionsInThisCategory"}}</p>
+          {{/if}}
+        {{/if}}
+        <p class="rr-empty rr-search-empty" role="status" hidden>{{localize "resources-n-reputation.NoMatchesOnThisPage"}}</p>
+      </main>
+      <footer class="rr-page-footer">
+        <label class="rr-per-page">
+          <span>{{localize "resources-n-reputation.PerPage"}}</span>
+          <select name="pageSize" aria-label="{{#if resource}}{{localize "resources-n-reputation.ResourcesPerPage"}}{{else}}{{localize "resources-n-reputation.MembersPerPage"}}{{/if}}">
+            {{#each pageSizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+          </select>
+        </label>
+      {{#with pagination}}
+        <nav class="rr-pagination" aria-label="{{localize "resources-n-reputation.TrackerPageCount" page=page total=pageCount}}">
+          <button type="button" class="rr-icon-button" data-action="selectPage" data-page-direction="previous"
+            aria-label="{{localize "resources-n-reputation.PreviousPage"}}" data-tooltip="{{localize "resources-n-reputation.PreviousPage"}}"
+            {{#if previous}}data-page="{{previous.page}}" {{#if ../gm}}data-rr-drop="{{dropKind}}" data-id="{{previous.id}}" data-faction="{{factionId}}"{{/if}}{{else}}disabled{{/if}}>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          {{#each buttons}}
+            {{#if gap}}
+              <span class="rr-page-gap" aria-hidden="true">…</span>
+            {{else}}
+              <button type="button" class="rr-page-number" data-action="selectPage" data-page="{{value}}"
+                aria-label="{{localize "resources-n-reputation.PageNumber" page=value}}" {{#if current}}aria-current="page"{{/if}}>{{value}}</button>
+            {{/if}}
+          {{/each}}
+          <button type="button" class="rr-icon-button" data-action="selectPage" data-page-direction="next"
+            aria-label="{{localize "resources-n-reputation.NextPage"}}" data-tooltip="{{localize "resources-n-reputation.NextPage"}}"
+            {{#if next}}data-page="{{next.page}}" {{#if ../gm}}data-rr-drop="{{dropKind}}" data-id="{{next.id}}" data-faction="{{factionId}}"{{/if}}{{else}}disabled{{/if}}>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      {{/with}}
+      </footer>
+    </div>
+  {{/if}}
+</div>

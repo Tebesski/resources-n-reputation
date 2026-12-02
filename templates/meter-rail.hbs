@@ -1,0 +1,28 @@
+{{#if meter.bar}}
+  <div class="rr-meter {{#if meter.centered}}rr-meter-centered{{/if}} {{#if meter.openLeft}}rr-open-left{{/if}} {{#if meter.openRight}}rr-open-right{{/if}} {{#if meter.levels}}rr-meter-stepped{{/if}} {{#if meter.milestones}}rr-meter-marked{{/if}} {{#if isFaction}}rr-meter-reputation{{/if}}"
+       style="--rr-start: {{meter.start}}%; --rr-end: {{meter.end}}%; --rr-slider-value: {{meter.slider}}{{#if meter.snappedMilestone}}; --rr-snap-fraction: calc({{meter.snappedMilestone.position}} / 100){{/if}}">
+    {{#if meter.levels}}
+      <div class="rr-levels" aria-label="{{localize "resources-n-reputation.Levels"}}">{{#each meter.ticks}}
+        {{#if tail}}<span class="rr-level rr-level-tail {{#if reached}}rr-reached{{/if}}" data-threshold="{{value}}" aria-hidden="true" style="--rr-level-width: {{width}}%"></span>
+        {{else}}<button type="button" class="rr-level {{#if reached}}rr-reached{{/if}} {{#if current}}rr-level-current{{/if}}" data-action="stage" data-id="{{../id}}" data-threshold="{{value}}" data-tooltip="{{name}}" aria-label="{{localize "resources-n-reputation.NamedLevelDetails" entry=name}}" style="--rr-level-width: {{width}}%"><span>{{name}}</span></button>{{/if}}
+      {{/each}}</div>
+    {{else}}<div class="rr-meter-track" aria-hidden="true"><span class="rr-meter-fill {{#if meter.glow}}rr-meter-glow{{/if}}"></span></div>{{/if}}
+    {{#if meter.centered}}<span class="rr-meter-zero" aria-hidden="true"></span>{{/if}}
+    {{#if canAdjust}}
+      <input type="range" class="rr-slider" data-id="{{id}}" min="0" max="1000" step="1" value="{{meter.slider}}"
+        aria-label="{{localize "resources-n-reputation.AdjustNamed" entry=name}}" aria-valuetext="{{meter.label}}{{#if meter.status}}, {{meter.status}}{{/if}}{{#if meter.disposition}}, {{meter.disposition}}{{/if}}">
+      <span class="rr-slider-handle" aria-hidden="true"></span>
+    {{/if}}
+    {{#if meter.milestones}}
+      {{#each meter.ticks}}
+        <button type="button" class="rr-milestone-tick {{#if reached}}rr-reached{{/if}}" style="--rr-milestone-position: {{position}}" data-position="{{position}}" data-action="stage" data-id="{{../id}}" data-threshold="{{value}}" data-tooltip="{{name}}" aria-label="{{localize "resources-n-reputation.NamedMilestoneDetails" entry=name}}"></button>
+      {{/each}}
+    {{/if}}
+    {{#if isFaction}}
+      {{#each meter.dispositions}}
+        <button type="button" class="rr-disposition-marker {{#if reached}}rr-reached{{/if}} {{#if transparent}}rr-disposition-transparent{{/if}}" style="--rr-mark: {{position}}%; --rr-disposition-colour: {{colour}}" data-action="dispositionChart" data-id="{{../id}}" data-threshold="{{value}}" data-tooltip="{{name}}" aria-label="{{localize "resources-n-reputation.NamedDispositionChart" entry=name}}"><img src="{{icon}}" alt=""></button>
+      {{/each}}
+    {{/if}}
+  </div>
+  {{#if meter.showLimits}}<div class="rr-meter-limits"><span>{{meter.minLabel}}</span><span>0</span><span>{{meter.maxLabel}}</span></div>{{/if}}
+{{/if}}

@@ -1,0 +1,105 @@
+{{#*inline "relatedFaction"}}
+  <li>
+    {{#if icon}}
+      <span class="rr-art rr-relation-icon {{#if disguiseArt}}rr-disguised-art{{/if}}"
+        {{#if backdrop}}style="--rr-art-backdrop: {{backdrop}}"{{/if}} aria-hidden="true">
+        <img src="{{icon}}" alt="">
+        {{#if disguiseArt}}<span class="rr-art-hatch"></span>{{/if}}
+      </span>
+    {{/if}}
+    <span>{{name}}</span>
+  </li>
+{{/inline}}
+<div class="rr-entry-details">
+  <section class="rr-detail-summary">
+    <div class="rr-detail-identity">
+      <span class="rr-art {{#if entry.portrait}}rr-detail-portrait{{/if}} {{#if entry.disguiseArt}}rr-disguised-art{{/if}} {{#if entry.transparentArt}}rr-transparent-art{{/if}}"
+        {{#if entry.backdrop}}style="--rr-art-backdrop: {{entry.backdrop}}"{{/if}}>
+        <span class="rr-crop {{#if entry.portrait}}rr-framing-viewport rr-portrait-viewport{{/if}}"
+          {{#if entry.portrait}}style="--rr-pan-x: {{entry.portrait.x}}%; --rr-pan-y: {{entry.portrait.y}}%; --rr-art-zoom: {{entry.portrait.scale}}"{{/if}}>
+          <span class="rr-art-layer">
+            <img src="{{entry.icon}}" alt="">
+            {{#if entry.disguiseArt}}<span class="rr-art-hatch" aria-hidden="true"></span>{{/if}}
+          </span>
+        </span>
+      </span>
+      <dl class="rr-detail-stats">
+        <div>
+          <dt>{{#if meter.disposition}}{{localize "resources-n-reputation.Reputation"}}{{else}}{{localize "resources-n-reputation.Value"}}{{/if}}</dt>
+          <dd>{{meter.label}}</dd>
+        </div>
+        {{#if meter.disposition}}
+          <div>
+            <dt>{{localize "resources-n-reputation.Disposition"}}</dt>
+            <dd>
+              <span class="rr-disposition-icon {{#if meter.dispositionTransparent}}rr-disposition-transparent{{/if}}" style="--rr-disposition-colour: {{meter.dispositionColour}}"><img src="{{meter.dispositionIcon}}" alt=""></span>
+              {{meter.disposition}}
+            </dd>
+          </div>
+        {{/if}}
+        {{#if meter.showLimits}}<div><dt>{{localize "resources-n-reputation.Range"}}</dt><dd>{{localize "resources-n-reputation.RangeValues" minimum=meter.minLabel maximum=meter.maxLabel}}</dd></div>{{/if}}
+        {{#if meter.status}}<div><dt>{{localize "resources-n-reputation.Progress"}}</dt><dd>{{meter.status}}</dd></div>{{/if}}
+      </dl>
+    </div>
+    {{#if meter.bar}}
+      <div class="rr-meter {{#if meter.openLeft}}rr-open-left{{/if}} {{#if meter.openRight}}rr-open-right{{/if}}"
+        style="--rr-start: {{meter.start}}%; --rr-end: {{meter.end}}%" aria-hidden="true">
+        <div class="rr-meter-track"><span class="rr-meter-fill"></span></div>
+        {{#if meter.centered}}<span class="rr-meter-zero"></span>{{/if}}
+      </div>
+    {{/if}}
+  </section>
+
+  {{#if (or entry.shortDescription description)}}
+    <div class="rr-detail-description">
+      {{#if entry.shortDescription}}<p class="rr-details-short">{{entry.shortDescription}}</p>{{/if}}
+      {{#if description}}<div class="rr-full-description">{{{description}}}</div>{{/if}}
+    </div>
+  {{/if}}
+
+  {{#if (or allies.length enemies.length)}}
+    <div class="rr-faction-relations">
+      {{#if allies}}
+        <section class="rr-detail-panel">
+          <h3>{{localize "resources-n-reputation.Allies"}}</h3>
+          <ul role="list">{{#each allies}}{{> relatedFaction}}{{/each}}</ul>
+        </section>
+      {{/if}}
+      {{#if enemies}}
+        <section class="rr-detail-panel">
+          <h3>{{localize "resources-n-reputation.Enemies"}}</h3>
+          <ul role="list">{{#each enemies}}{{> relatedFaction}}{{/each}}</ul>
+        </section>
+      {{/if}}
+    </div>
+  {{/if}}
+  {{#if meter.ticks}}
+    <section class="rr-detail-panel">
+      <h3>{{#if meter.levels}}{{localize "resources-n-reputation.Levels"}}{{else}}{{localize "resources-n-reputation.Milestones"}}{{/if}}</h3>
+      <ul class="rr-details-stages">
+        {{#each meter.ticks}}{{#unless tail}}
+          <li>
+            <i class="fa-solid {{#if reached}}fa-check{{else}}fa-circle-dot{{/if}}" role="img" aria-label="{{#if reached}}{{localize "resources-n-reputation.Reached"}}{{else}}{{localize "resources-n-reputation.Upcoming"}}{{/if}}"></i>
+            <div><strong>{{title}}</strong>{{#if consequence}}<p>{{consequence}}</p>{{/if}}</div>
+          </li>
+        {{/unless}}{{/each}}
+      </ul>
+    </section>
+  {{/if}}
+  {{#if dispositionConsequence}}
+    <section class="rr-detail-panel">
+      <h3>{{localize "resources-n-reputation.Disposition"}}</h3>
+      <p class="rr-detail-consequence">{{dispositionConsequence}}</p>
+    </section>
+  {{/if}}
+  {{#if inventory}}
+    <section class="rr-detail-panel">
+      <h3>{{localize "resources-n-reputation.InventorySources"}}</h3>
+      <ul class="rr-sources">
+        {{#each inventory.sources}}<li><i class="fa-solid fa-box-archive" aria-hidden="true"></i> {{this}}</li>{{/each}}
+        {{#if inventory.missing}}<li>{{localize "resources-n-reputation.SomeInventoriesAreUnavailable"}}</li>{{/if}}
+        {{#if inventory.flagUnavailable}}<li>{{localize "resources-n-reputation.BetterEffectsFlagTrackingIsUnavailable"}}</li>{{/if}}
+      </ul>
+    </section>
+  {{/if}}
+</div>

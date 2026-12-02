@@ -1,0 +1,9 @@
+<div class="rr-counter-value {{#unless meter.bar}}rr-counter-flat{{/unless}}">
+  {{#if canAdjust}}
+    <button type="button" class="rr-icon-button rr-step" data-action="adjust" data-id="{{id}}" data-delta="-1" aria-label="{{localize "resources-n-reputation.DecreaseNamed" entry=name}}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+    <button type="button" class="rr-value rr-value-button" data-action="setValue" data-id="{{id}}" data-tooltip="{{localize "resources-n-reputation.SetValue"}}" aria-label="{{localize "resources-n-reputation.SetValueFor" entry=name}}">{{meter.label}}</button>
+    <button type="button" class="rr-icon-button rr-step" data-action="adjust" data-id="{{id}}" data-delta="1" aria-label="{{localize "resources-n-reputation.IncreaseNamed" entry=name}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+  {{else}}
+    <span class="rr-value">{{meter.label}}</span>
+  {{/if}}
+</div>

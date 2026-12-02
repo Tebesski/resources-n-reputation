@@ -1,0 +1,16 @@
+<div class="rr-disposition-chart">
+  <div class="rr-chart-scale rr-meter-limits"><span>{{meter.minLabel}}</span><span>0</span><span>{{meter.maxLabel}}</span></div>
+  {{#each stages}}
+    <section class="rr-chart-stage" style="--rr-disposition-colour: {{colour}}" {{#if current}}aria-current="true"{{/if}}>
+      <div class="rr-chart-heading">
+        <span class="rr-disposition-icon {{#if transparent}}rr-disposition-transparent{{/if}}"><img src="{{icon}}" alt=""></span>
+        <strong>{{name}}</strong><span class="rr-chart-threshold">{{localize "resources-n-reputation.MinimumThreshold" value=value}}</span>
+      </div>
+      <div class="rr-meter rr-chart-meter {{#if ../meter.openLeft}}rr-open-left{{/if}} {{#if ../meter.openRight}}rr-open-right{{/if}}" style="--rr-start: {{start}}%; --rr-end: {{end}}%" aria-hidden="true">
+        <div class="rr-meter-track"><span class="rr-meter-fill"></span></div>
+        <span class="rr-meter-zero"></span>
+      </div>
+      {{#if consequence}}<p>{{consequence}}</p>{{/if}}
+    </section>
+  {{/each}}
+</div>

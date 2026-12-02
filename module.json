@@ -1,0 +1,23 @@
+{
+   "id": "resources-n-reputation",
+   "title": "Resources & Reputation",
+   "description": "Shared and personal trackers for resources, factions, and reputation, with optional Savage Worlds inventory links.",
+   "version": "#{VERSION}#",
+   "compatibility": { "minimum": "14", "verified": "14.369", "maximum": "14" },
+   "esmodules": ["scripts/main.mjs"],
+   "styles": [
+      "styles/porcelain.css",
+      "styles/appearance.css",
+      "styles/tracker.css"
+   ],
+   "url": "#{URL}#",
+   "manifest": "#{MANIFEST}#",
+   "download": "#{DOWNLOAD}#",
+   "languages": [
+      {
+         "lang": "en",
+         "name": "English",
+         "path": "lang/en.json"
+      }
+   ]
+}

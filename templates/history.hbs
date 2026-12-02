@@ -1,0 +1,30 @@
+<div class="rr-history">
+  {{#if unavailable}}<p class="rr-empty">{{localize "resources-n-reputation.ThisTrackerIsUnavailable"}}</p>{{else}}
+    {{#if pending}}
+      <button type="button" data-action="review">{{localize "resources-n-reputation.ReviewPendingRelationshipChanges"}}</button>
+    {{/if}}
+    <ol class="rr-history-list" aria-label="{{localize "resources-n-reputation.RecordedChanges"}}">
+      {{#each rows}}
+        <li class="rr-history-row">
+          <div class="rr-history-heading">
+            <strong class="{{#if up}}rr-history-gain{{else}}rr-history-loss{{/if}}">{{delta}}</strong>
+            <span>{{before}} → {{after}}</span>
+            <small>{{label}} · {{time}}{{#if actor}} · {{actor}}{{/if}}</small>
+          </div>
+          {{#if reason}}<p>{{reason}} {{#if privateReason}}<small><i class="fa-solid fa-lock" aria-hidden="true"></i> {{localize "resources-n-reputation.GMOnly"}}</small>{{/if}}</p>{{/if}}
+          {{#each reached}}<p><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> <strong>{{name}}</strong> · {{consequence}}</p>{{/each}}
+          {{#each resolved}}<p><small>{{name}} · {{outcome}}</small></p>{{/each}}
+          {{#if ../gm}}
+            <div class="rr-history-actions">
+              <button type="button" data-action="editReason" data-row-id="{{id}}">{{#if reason}}{{localize "resources-n-reputation.EditReason"}}{{else}}{{localize "resources-n-reputation.AddReason"}}{{/if}}</button>
+              {{#if undo}}<button type="button" data-action="undoChange" data-row-id="{{id}}">{{localize "resources-n-reputation.Undo"}}</button>{{/if}}
+            </div>
+          {{/if}}
+        </li>
+      {{else}}
+        <li class="rr-empty">{{localize "resources-n-reputation.NoChangesRecordedYet"}}</li>
+      {{/each}}
+    </ol>
+    {{#if hasOlder}}<button type="button" data-action="older">{{localize "resources-n-reputation.ShowOlderChanges"}}</button>{{/if}}
+  {{/if}}
+</div>

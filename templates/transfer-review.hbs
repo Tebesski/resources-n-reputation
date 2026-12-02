@@ -1,0 +1,18 @@
+<div class="rr-transfer-form">
+  <p>{{#if title}}{{localize "resources-n-reputation.TransferSectionsFrom" sections=sections world=title}}{{else}}<strong>{{sections}}</strong>{{/if}}</p>
+  {{#if players.length}}
+    <details class="rr-editor-section rr-transfer-players" open>
+      <summary>{{localize "resources-n-reputation.PlayerCharacters"}}</summary>
+      <p class="rr-transfer-note">{{localize "resources-n-reputation.PersonalEntriesUseTheDestinationCharactersCategoryAccess"}}</p>
+      {{#each players}}
+        <label class="rr-field">{{name}}
+          <select data-transfer-player="{{actorId}}">
+            <option value="">{{localize "resources-n-reputation.SkipPersonalEntries"}}</option>
+            {{#each options}}<option value="{{id}}">{{name}}</option>{{/each}}
+          </select>
+        </label>
+      {{/each}}
+    </details>
+  {{/if}}
+  <ul class="rr-transfer-review" data-transfer-summary aria-live="polite"></ul>
+</div>

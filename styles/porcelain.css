@@ -1,0 +1,83 @@
+/* Standalone palette for the White Porcelain applications in SWADE Better Setting. */
+:is(.rr-tracker, .rr-dialog) {
+  --sbs-paper: #fcfaf6;
+  --sbs-surface: #fffdf9;
+  --sbs-fill: #f4efe7;
+  --sbs-line: #c9bdae;
+  --sbs-divider: #e1d8cc;
+  --sbs-ink: #29251f;
+  --sbs-muted: #63584d;
+  --sbs-accent: #853f31;
+  --sbs-accent-soft: #f2e2d9;
+  --sbs-link: #2f615a;
+  --sbs-icon-backing: #817264;
+  --color-scheme: light;
+  --color-text-primary: var(--sbs-ink);
+  --color-text-secondary: var(--sbs-muted);
+  --color-text-emphatic: var(--sbs-ink);
+  --color-text-subtle: var(--sbs-muted);
+  --color-text-accent: var(--sbs-accent);
+  --color-text-hyperlink: var(--sbs-link);
+  --color-form-label: var(--sbs-ink);
+  --color-form-label-hover: var(--sbs-accent);
+  --color-form-hint: var(--sbs-muted);
+  --color-border: var(--sbs-line);
+  --color-fieldset-border: var(--sbs-line);
+  --color-scrollbar: #a09280;
+  --color-scrollbar-track: transparent;
+  --color-header-background: linear-gradient(110deg, var(--sbs-fill), var(--sbs-surface));
+  --color-shadow-primary: #b97861;
+  --color-shadow-highlight: var(--sbs-accent);
+  --content-link-background: var(--sbs-fill);
+  --content-link-border-color: var(--sbs-divider);
+  --content-link-icon-color: var(--sbs-link);
+  --content-link-text-color: var(--sbs-link);
+  color-scheme: light;
+  accent-color: var(--sbs-accent);
+  color: var(--sbs-ink);
+  background: var(--sbs-paper);
+  border-color: var(--sbs-line);
+  box-shadow: 0 9px 30px #33271f40, 0 2px 5px #33271f24;
+}
+
+:is(.rr-tracker, .rr-dialog) > .window-header {
+  color: var(--sbs-ink);
+  background: var(--color-header-background);
+  border-bottom: 1px solid var(--sbs-line);
+}
+:is(.rr-tracker, .rr-dialog) > .window-header :is(.window-title, .window-icon, .header-control) {
+  color: var(--sbs-ink);
+  text-shadow: none;
+}
+:is(.rr-tracker, .rr-dialog) > .window-content {
+  color: var(--sbs-ink);
+  background: var(--sbs-paper);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:is(.rr-tracker, .rr-dialog) :is(input, select, textarea, prose-mirror) {
+  --input-background-color: var(--sbs-fill);
+  --input-border-color: var(--sbs-line);
+  --input-text-color: var(--sbs-ink);
+  --input-placeholder-color: var(--sbs-muted);
+  --input-box-shadow: none;
+  --input-focus-outline-color: var(--sbs-accent);
+}
+:is(.rr-tracker, .rr-dialog) :is(input[type="checkbox"], input[type="radio"]) {
+  --checkbox-background-color: #8b7c6c;
+  --checkbox-checked-color: var(--sbs-accent);
+  --checkbox-checkmark-color: var(--sbs-surface);
+}
+:is(.rr-tracker, .rr-dialog) :is(button, a.button) {
+  --button-background-color: var(--sbs-surface);
+  --button-border-color: var(--sbs-line);
+  --button-text-color: var(--sbs-ink);
+  --button-hover-background-color: var(--sbs-accent-soft);
+  --button-hover-border-color: var(--sbs-accent);
+  --button-hover-text-color: var(--sbs-accent);
+  --button-focus-outline-color: var(--sbs-accent);
+  --button-box-shadow: none;
+  text-shadow: none;
+}
+:is(.rr-tracker, .rr-dialog) :focus-visible { outline: 2px solid var(--sbs-accent); outline-offset: 1px; }
+:is(.rr-tracker, .rr-dialog) [hidden] { display: none !important; }
