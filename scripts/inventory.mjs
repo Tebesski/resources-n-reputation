@@ -4,21 +4,12 @@ import {number, whole} from "./model.mjs";
 const GRID = "swade-grid-inventory";
 const EFFECTS = "swade-better-effects";
 const SETTING = "swade-better-setting";
-let gridPromise;
-
 export const isSwade = () => game.system.id === "swade";
 const active = id => game.modules.get(id)?.active;
 export const canTrackFlags = () => isSwade() && !!game.modules.get(EFFECTS)?.active;
 const effects = () => canTrackFlags() ? game.modules.get(EFFECTS)?.api : null;
 
-async function gridModel() {
-  if (!isSwade() || !active(GRID)) return null;
-  gridPromise ??= import("../../swade-grid-inventory/scripts/model.mjs").catch(error => {
-    console.error(t("ModuleTitle"), t("GridInventoryLoadError"), error);
-    return null;
-  });
-  return gridPromise;
-}
+const inventoryAPI = () => isSwade() && active(GRID) ? game.modules.get(GRID).api : undefined;
 
 function vaultInfo(actor, grid) {
   const info = actor.flags?.[SETTING]?.partyStorage;
@@ -29,7 +20,7 @@ function vaultInfo(actor, grid) {
 }
 
 function container(item, grid) {
-  return grid && item && (item.type === grid.CONTAINER || grid.settings(item).container?.enabled);
+  return grid && item && grid.isContainer(item);
 }
 
 const sourceKey = (actor, item) => item ? `${actor.id}.${item.id}` : actor.id;
@@ -37,7 +28,7 @@ const itemName = value => String(value ?? "").trim().normalize("NFKC").toLocaleL
 
 export async function inventoryChoices(selected = []) {
   if (!isSwade()) return [];
-  const grid = await gridModel();
+  const grid = inventoryAPI()?.containerStorage;
   const selectedIds = new Set(selected);
   const allIds = new Set();
   const inventories = game.actors.map(actor => {
@@ -60,10 +51,10 @@ export async function inventoryChoices(selected = []) {
 }
 
 export async function inventoryReader() {
-  const grid = await gridModel();
+  const gridAPI = inventoryAPI();
+  const grid = gridAPI?.containerStorage;
   const cache = new Map();
   const api = effects();
-  const gridAPI = game.modules.get(GRID)?.api;
   const itemFlags = new WeakMap();
   function inventory(actor) {
     if (!cache.has(actor.id)) {
@@ -77,7 +68,7 @@ export async function inventoryReader() {
       const pathOf = item => {
         if (!grid) return [];
         if (paths.has(item.id)) return paths.get(item.id);
-        state ??= gridAPI?.inventory?.(actor) ?? grid.buildState(actor.items.contents, grid.baseSlots(actor));
+        state ??= gridAPI.inventory(actor);
         const path = [];
         for (let id = item.id; id;) {
           id = grid.inventoryParent(state, id)?.id;
