@@ -11,7 +11,7 @@ import {adjustedValue, counter, reputationCounter, valueFromSlider} from "./mete
 import {arrowDirection, dispositionChartStages, increment, loadMeterTemplates, previewMeter} from "./meter-controls.mjs";
 import {canObserve, canSeeReputation, category, categoryDisplay, changeReputationCover, colour, copyEntity, correspondingEntry,
   ensureResourcePC, entity, ENTITY_TITLES, ID, isPC, lookupEntry, makeId, moveSide, reputationCover,
-  number, PARTY, PC_GROUP, removeGroup, removePartyCopies, removeResourceCategory, reorder, synchronisePartyEntry, tab} from "./model.mjs";
+  number, PARTY, PC_GROUP, removeGroup, removePartyCopies, removeResourceCategory, reorder, synchronisePartyEntry, tab, uniqueName} from "./model.mjs";
 import {changeState, getInventoryTotals, getState, isLinked, report} from "./store.mjs";
 import {exportTrackers, importTrackers} from "./transfer.mjs";
 
@@ -552,9 +552,9 @@ class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     const state = getState();
     const {entry} = this.lookup(state, ref);
     if (!entry) return;
-    const categories = Object.values(state[this.kind]).filter(category => category.id !== ref.categoryId)
-      .map(category => ({id: category.id, name: categoryDisplay(category).name}));
-    if (!categories.length) return ui.notifications.info(t("ThereAreNoOtherCategoriesToCopyTo"));
+    const categories = Object.values(state[this.kind]).map(category => ({
+      id: category.id, name: categoryDisplay(category).name, current: category.id === ref.categoryId
+    }));
     const destinations = await copyDestination(entry, categories);
     if (!destinations.length) return;
     let copied = 0;
@@ -564,6 +564,22 @@ class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
       for (const categoryId of destinations) {
         const category = draft[this.kind][categoryId];
         if (!category) continue;
+        if (categoryId === ref.categoryId) {
+          const copy = copyEntity(source.entry, {independent: true});
+          copy.name = uniqueName(source.entry.name, source.list);
+          const local = categoryId !== PARTY;
+          if (copy.type === "faction") {
+            changeReputationCover(draft, copy, null, reputationCover(draft, source.entry), {local});
+            for (const [index, member] of copy.members.entries()) {
+              changeReputationCover(draft, copy, member, reputationCover(draft, source.entry, source.entry.members[index]), {local});
+            }
+          } else if (source.faction) {
+            changeReputationCover(draft, source.faction, copy, reputationCover(draft, source.faction, source.entry), {local});
+          }
+          source.list.push(copy);
+          copied++;
+          continue;
+        }
         let list = category.factions;
         if (this.resource || source.faction) {
           const resource = this.resource;

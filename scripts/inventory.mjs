@@ -4,6 +4,7 @@ import {number, whole} from "./model.mjs";
 const GRID = "swade-grid-inventory";
 const EFFECTS = "swade-better-effects";
 const SETTING = "swade-better-setting";
+const MONEY = "swade-better-money.money";
 export const isSwade = () => game.system.id === "swade";
 const active = id => game.modules.get(id)?.active;
 export const canTrackFlags = () => isSwade() && !!game.modules.get(EFFECTS)?.active;
@@ -26,12 +27,15 @@ function container(item, grid) {
 const sourceKey = (actor, item) => item ? `${actor.id}.${item.id}` : actor.id;
 const itemName = value => String(value ?? "").trim().normalize("NFKC").toLocaleLowerCase();
 
-export async function inventoryChoices(selected = []) {
+export function inventoryChoices(selected = []) {
   if (!isSwade()) return [];
   const grid = inventoryAPI()?.containerStorage;
   const selectedIds = new Set(selected);
+  const actorIds = new Set(selected.map(id => id.split(".")[0]));
   const allIds = new Set();
-  const inventories = game.actors.map(actor => {
+  const inventories = [...actorIds].flatMap(id => {
+    const actor = game.actors.get(id);
+    if (!actor) return [];
     const vault = vaultInfo(actor, grid);
     const label = [vault?.party, vault?.name || actor.name].filter(Boolean).join(" › ");
     const entries = [{id: actor.id, label: vault ? t("EntireVault") : t("EntireInventory")}];
@@ -42,10 +46,10 @@ export async function inventoryChoices(selected = []) {
       allIds.add(entry.id);
       entry.checked = selectedIds.has(entry.id);
     }
-    return {label, entries, open: selectedIds.size > 0 && entries.some(entry => entry.checked)};
+    return [{actorId: actor.id, label, entries}];
   }).sort((a, b) => a.label.localeCompare(b.label));
   const unavailable = selected.filter(id => !allIds.has(id));
-  if (unavailable.length) inventories.push({label: t("UnavailableSources"), open: true,
+  if (unavailable.length) inventories.push({label: t("UnavailableSources"),
     entries: unavailable.map(id => ({id, label: t("MissingInventoryOrContainer"), checked: true}))});
   return inventories;
 }
@@ -62,7 +66,7 @@ export async function inventoryReader() {
       const root = vault?.rootId;
       const items = actor.items.filter(item => item.id !== root && (grid
         ? grid.isGear(item) && !grid.isNaturalWeapon(item)
-        : item.isPhysicalItem || item.system.quantity != null));
+        : item.type === MONEY || item.isPhysicalItem || item.system?.quantity != null));
       const paths = new Map();
       let state;
       const pathOf = item => {
@@ -114,7 +118,8 @@ export async function inventoryReader() {
         const path = pathOf(item);
         if (source && !path.includes(source)) continue;
         if (!counted.has(item.uuid)) {
-          total += number(item.system?.quantity ?? 1);
+          const quantity = number(item.system?.quantity ?? 1);
+          total += quantity * (item.type === MONEY ? number(item.system?.price) : 1);
           counted.add(item.uuid);
         }
         const location = path.filter(id => id !== vault?.rootId).reverse().map(id => actor.items.get(id)?.name).filter(Boolean);

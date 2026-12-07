@@ -3,7 +3,7 @@ import {relationshipTarget} from "./activity.mjs";
 import {appearance} from "./appearance.mjs";
 import {adjustedValue, dispositionStages, normaliseStages, STAGE_MODES} from "./meters.mjs";
 import {category, categoryDisplay, changeReputationCover, clamp, clone, colour, entity, ICONS, ID, makeId,
-  NATIVE_DISPOSITIONS, PARTY, PC_GROUP, pcId, reputationCover, tab} from "./model.mjs";
+  NATIVE_DISPOSITIONS, PARTY, PC_GROUP, pcId, reputationCover, tab, uniqueName} from "./model.mjs";
 
 const VERSION = 1;
 const ENTITY_FIELDS = {resource: "FieldResource", faction: "FieldFaction", member: "FieldMember"};
@@ -256,15 +256,6 @@ export function decodeTransfer(text, sanitizeDescription) {
 export function sourcePlayers(bundle) {
   return [...new Map(Object.values(bundle.sections).flat().filter(entry => entry.scope === "pc")
     .map(entry => [entry.actorId, entry])).values()];
-}
-
-function uniqueName(name, entries) {
-  const normalise = name => name.trim().normalize("NFKC").toLowerCase();
-  const names = new Set(entries.map(entry => normalise(entry.name)));
-  for (let suffix = 1; ; suffix++) {
-    const candidate = suffix === 1 ? name : t("ImportCopyName", {name, count: suffix});
-    if (!names.has(normalise(candidate))) return candidate;
-  }
 }
 
 export function mergeTransfer(state, bundle, players, world) {

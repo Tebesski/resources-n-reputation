@@ -101,7 +101,7 @@
           <div class="rr-field">
             <span>{{localize "resources-n-reputation.LinkedActor"}}</span>
             <input type="hidden" name="linkedActor" value="{{actorId}}">
-            <div class="rr-actor-drop" role="group" aria-label="{{localize "resources-n-reputation.LinkedActor"}}">
+            <div class="rr-actor-drop" data-member-actor-drop role="group" aria-label="{{localize "resources-n-reputation.LinkedActor"}}">
               <span data-actor-placeholder>{{localize "resources-n-reputation.DropAnActorHere"}}</span>
               <a data-linked-actor role="button" tabindex="0" hidden><img alt=""><span></span></a>
               <a data-unlink-actor class="rr-icon-button" role="button" tabindex="0" aria-label="{{localize "resources-n-reputation.UnlinkActor"}}" hidden><i class="fa-solid fa-link-slash" aria-hidden="true"></i></a>
@@ -171,23 +171,21 @@
         </fieldset>
       {{/each}}
       {{#if swade}}
-        <label class="rr-check"><input type="checkbox" name="linkEnabled" {{checked entry.link}} {{#unless canLink}}disabled{{/unless}}> {{localize "resources-n-reputation.CountItemsFromSWADEInventories"}}</label>
+        <label class="rr-check"><input type="checkbox" name="linkEnabled" {{checked entry.link}}> {{localize "resources-n-reputation.CountItemsFromSWADEInventories"}}</label>
         <div class="rr-inventory-fields" data-for-link hidden>
           <div class="rr-edit-grid">
             <label class="rr-field">{{localize "resources-n-reputation.ItemName"}} <input type="text" name="linkName" value="{{entry.link.name}}" placeholder="{{localize "resources-n-reputation.ExactName"}}"></label>
             {{#if exposeFlags}}
               <label class="rr-field">{{localize "resources-n-reputation.BetterEffectsFlag"}} <input type="text" name="linkFlag" value="{{entry.link.flag}}" placeholder="{{localize "resources-n-reputation.EGGold"}}"></label>
+            {{else}}
+              <input type="hidden" name="savedLinkFlag" value="{{entry.link.flag}}">
             {{/if}}
           </div>
           {{#if exposeFlags}}<p class="hint">{{localize "resources-n-reputation.ItemsCanMatchByNameOrFlag"}}</p>{{/if}}
           <fieldset class="rr-inventory-choices">
             <legend>{{localize "resources-n-reputation.InventoriesAndContainers"}}</legend>
-            {{#each sources}}
-              <details {{#if open}}open{{/if}}>
-                <summary>{{label}}</summary>
-                {{#each entries}}<label class="rr-check"><input type="checkbox" name="sources" value="{{id}}" {{checked checked}}> {{label}}</label>{{/each}}
-              </details>
-            {{/each}}
+            <div class="rr-actor-drop" data-inventory-drop>{{localize "resources-n-reputation.DropActorToTrackInventory"}}</div>
+            <div class="rr-inventory-groups" data-inventory-groups>{{{inventorySources}}}</div>
           </fieldset>
         </div>
       {{/if}}

@@ -237,11 +237,23 @@ export function syncReputation(state) {
   }
 }
 
-export function copyEntity(entry, {members = true} = {}) {
+export function copyEntity(entry, {members = true, independent = false} = {}) {
   const copy = {...clone(entry), id: makeId(), originId: entry.originId ?? entry.id};
   delete copy.transferSource;
-  if (copy.members) copy.members = members ? copy.members.map(member => copyEntity(member)) : [];
+  if (independent) {
+    delete copy.originId;
+    delete copy.reputationVisibility;
+  }
+  if (copy.members) copy.members = members ? copy.members.map(member => copyEntity(member, {independent})) : [];
   return copy;
+}
+
+export function uniqueName(name, entries) {
+  const normalise = value => value.trim().normalize("NFKC").toLowerCase();
+  const names = new Set(entries.map(entry => normalise(entry.name)));
+  let candidate = name;
+  for (let count = 2; names.has(normalise(candidate)); count++) candidate = t("CopyNumberedName", {name, count});
+  return candidate;
 }
 
 export function correspondingEntry(entries, source) {

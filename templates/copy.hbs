@@ -1,5 +1,5 @@
 <div class="rr-copy-destinations">
   {{#each categories}}
-    <label class="rr-check"><input type="checkbox" name="destinations" value="{{id}}"> {{name}}</label>
+    <label class="rr-check"><input type="checkbox" name="destinations" value="{{id}}"> {{name}}{{#if current}} <small>{{localize "resources-n-reputation.CurrentCategory"}}</small>{{/if}}</label>
   {{/each}}
 </div>

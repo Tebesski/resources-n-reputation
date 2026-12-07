@@ -553,8 +553,8 @@ button.rr-edit-portrait:active { cursor: grabbing; }
 .rr-disposition-row legend { overflow-wrap: anywhere; }
 .rr-inventory-fields { display: grid; gap: 0.38rem; }
 .rr-inventory-fields .hint, .rr-edit-fields .hint { margin: 0; }
-.rr-inventory-choices { max-height: 12rem; overflow: auto; }
-.rr-inventory-choices summary { cursor: pointer; }
+.rr-inventory-groups { display: grid; gap: 0.35rem; max-height: 12rem; overflow: auto; }
+.rr-inventory-groups summary button { float: inline-end; margin: -0.15rem -0.15rem 0 0.3rem; }
 .rr-inventory-choices .rr-check { margin-left: 1rem; }
 .rr-description-editor prose-mirror { display: flex; min-height: 5rem; margin-top: 0.25rem; padding: 0.4rem; border: 1px solid var(--sbs-line); border-radius: 0.33rem; background: var(--sbs-surface); }
 .rr-description-editor prose-mirror[open] { min-height: 11rem; }

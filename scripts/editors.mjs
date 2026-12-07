@@ -5,7 +5,7 @@ import {categoryDisplay, clamp, colour, DISPOSITIONS, ENTITY_TITLES, ICONS, ID, 
 import {adjustedValue, dispositionDefaults, dispositionStages, normaliseStages, reputationCounter, STAGE_MODES, valueFromSlider} from "./meters.mjs";
 import {arrowDirection, dispositionChartStages, increment, loadMeterTemplates, previewMeter} from "./meter-controls.mjs";
 import {relationshipTarget} from "./activity.mjs";
-import {linkedActorFromDrop} from "./faction-model.mjs";
+import {linkedActorFromDrop, worldActorFromDrop} from "./faction-model.mjs";
 import {report} from "./store.mjs";
 
 const {DialogV2} = foundry.applications.api;
@@ -263,7 +263,7 @@ function readDispositionRows(root, settings) {
 }
 
 function bindActorDrop(root, refresh) {
-  const zone = root.querySelector(".rr-actor-drop");
+  const zone = root.querySelector("[data-member-actor-drop]");
   if (!zone) return;
   const input = root.elements.linkedActor;
   const link = zone.querySelector("[data-linked-actor]");
@@ -303,6 +303,44 @@ function bindActorDrop(root, refresh) {
     }).catch(report);
   });
   render();
+}
+
+function renderInventorySources(sources) {
+  return renderTemplate(`modules/${ID}/templates/inventory-sources.hbs`, {sources});
+}
+
+function bindInventoryDrop(root, validate) {
+  const zone = root.querySelector("[data-inventory-drop]");
+  if (!zone) return;
+  const groups = root.querySelector("[data-inventory-groups]");
+  zone.addEventListener("dragover", event => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  });
+  zone.addEventListener("drop", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    void (async () => {
+      const actor = await worldActorFromDrop(event);
+      if (!zone.isConnected) return;
+      if (!actor) return ui.notifications.warn(t("DropAnActorFromThisWorld"));
+      const existing = () => [...groups.children].find(group => group.dataset.inventoryActor === actor.id);
+      if (!existing()) {
+        const html = await renderInventorySources(inventoryChoices([actor.id]));
+        if (!zone.isConnected) return;
+        if (!existing()) groups.insertAdjacentHTML("beforeend", html);
+      }
+      const group = existing();
+      if (group) group.open = true;
+      validate();
+    })().catch(report);
+  });
+  groups.addEventListener("click", ({target}) => {
+    const remove = target.closest("[data-remove-inventory]");
+    if (!remove) return;
+    remove.closest("details").remove();
+    validate();
+  });
 }
 
 function bindEntityEditor(root, type) {
@@ -421,7 +459,7 @@ function bindEntityEditor(root, type) {
     }
     if (!link?.checked) return;
     const match = root.elements.linkName;
-    const hasMatch = match.value.trim() || root.elements.linkFlag?.value.trim();
+    const hasMatch = match.value.trim() || (root.elements.linkFlag ? root.elements.linkFlag.value.trim() : root.elements.savedLinkFlag?.value);
     const hasSource = root.querySelector('[name="sources"]:checked');
     match.setCustomValidity(!hasMatch ? t("EnterAnItemNameOrABetterEffectsFlag")
       : !hasSource ? t("ChooseAnInventoryOrContainer") : "");
@@ -479,6 +517,7 @@ function bindEntityEditor(root, type) {
     validate();
     preview();
   });
+  bindInventoryDrop(root, validate);
   configure();
   validate();
   preview();
@@ -547,7 +586,7 @@ export async function editEntity(entry, settings, {factions = [], parentFaction,
   const exposeFlags = swade && canTrackFlags();
   const style = appearance(entry.appearance);
   const customBackdrop = colour(entry.backdrop, "");
-  const sources = swade ? await inventoryChoices(entry.link?.sources) : [];
+  const inventorySources = swade ? await renderInventorySources(inventoryChoices(entry.link?.sources)) : "";
   const targets = factions.filter(target => target.id !== entry.id);
   const targetOptions = targets.map(({id, name}) => ({id, name}));
   const relationships = (entry.relationships ?? []).map(rule => {
@@ -573,7 +612,7 @@ export async function editEntity(entry, settings, {factions = [], parentFaction,
     defaultReputation: defaults ? {meter: reputationCounter(entry, parentFaction, settings), canAdjust: true,
       isFaction: true, name: t("DefaultMemberReputationLabel")} : null,
     inheritFactionScore: defaults && parentFaction.memberDefaults?.value == null,
-    sources, canLink: sources.length > 0, style, fallbackIcon: ICONS[type],
+    inventorySources, style, fallbackIcon: ICONS[type],
     modes: choices({flat: t("FlatNumber"), goal: t("ProgressTowardAGoal"), balance: t("PositiveNegativeBalance"),
       milestones: t("Milestones"), levels: t("Levels")}, entry.mode),
     stageEditors: STAGE_MODES.map(mode => ({mode, title: mode === "milestones" ? t("Milestones") : t("Levels"),

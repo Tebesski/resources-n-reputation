@@ -1,0 +1,10 @@
+{{#each sources}}
+  <details class="rr-editor-section" data-inventory-actor="{{actorId}}" open>
+    <summary>
+      <span>{{label}}</span>
+      <button type="button" class="rr-icon-button" data-remove-inventory
+        aria-label="{{localize "resources-n-reputation.RemoveInventorySource"}}" data-tooltip="{{localize "resources-n-reputation.RemoveInventorySource"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </summary>
+    {{#each entries}}<label class="rr-check"><input type="checkbox" name="sources" value="{{id}}" {{checked checked}}> {{label}}</label>{{/each}}
+  </details>
+{{/each}}

@@ -7,13 +7,18 @@ export const worldFactions = state => state?.reputation?.[PARTY]?.factions ?? []
 export const canLinkActor = actor => !!actor && !actor.pack && !actor.isToken && !["party", "group", "loot", "hazard"].includes(actor.type)
   && !actor.flags?.["swade-better-setting"]?.partyStorage?.partyId;
 
-export async function linkedActorFromDrop(event) {
+export async function worldActorFromDrop(event) {
   const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
   const document = data.type === "Actor" ? await CONFIG.Actor.documentClass.fromDropData(data)
     : data.type === "Token" && data.uuid ? await foundry.utils.fromUuid(data.uuid) : null;
   const actor = document?.documentName === "Token" ? document.baseActor
     : document?.isToken ? document.token?.baseActor : document;
-  return canLinkActor(actor) && game.actors.get(actor.id) === actor ? actor : null;
+  return actor && game.actors.get(actor.id) === actor ? actor : null;
+}
+
+export async function linkedActorFromDrop(event) {
+  const actor = await worldActorFromDrop(event);
+  return canLinkActor(actor) ? actor : null;
 }
 
 const lineage = entry => entry.originId || entry.id;

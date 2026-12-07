@@ -14,7 +14,7 @@ You can access both managers through scene controls
 
 - Resource set up is pretty intuitive and you should play about with it
 
-- If you are a lucky **SWADE** owner, you can enable **Count items from SWADE inventories** option and select one or more sources right in someone's inventory. Match an exact item name (or a SWADE Better Effects flag). With **SWADE Grid Inventory**, sources can include nested containers and SWADE Better Setting party vaults. The tracker lists the locations and counts each matching item once, even across overlapping sources
+- In **SWADE**, enable **Count items from SWADE inventories** and drop an actor into the inventory area. Choose the whole inventory or specific containers. Match an exact item name or a SWADE Better Effects flag. SWADE Better Money denominations contribute their face value times quantity. SWADE Grid Inventory supports nested containers and SWADE Better Setting party vaults. Overlapping sources count each matching stack once.
 
 ## Reputation, Factions and faction Members
 
@@ -38,7 +38,7 @@ You can access both managers through scene controls
 
 - For every shift, be it in reputation or resource, you can add and later edit reasons, share reasons with players, and undo eligible changes
 
-- You can copy, synchronise and remove entities among multiple PCs/categories at once
+- You can copy, synchronise and remove entities among multiple PCs/categories at once. Select the current category in **Copy** to make a numbered duplicate there.
 
 ## Export & Import
 
