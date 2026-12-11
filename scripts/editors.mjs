@@ -1,11 +1,12 @@
 import {t} from "./i18n.mjs";
 import {appearance, applyAppearance, BORDERS, NAME_COLOURS, prepareArtwork, SHADOWS} from "./appearance.mjs";
-import {canTrackFlags, inventoryChoices, isSwade} from "./inventory.mjs";
+import {canTrackFlags, isSwade, rememberInventoryContainers, savedInventoryGroups} from "./inventory.mjs";
+import {bindInventoryDrop, renderInventorySources} from "./inventory-editor.mjs";
 import {categoryDisplay, clamp, colour, DISPOSITIONS, ENTITY_TITLES, ICONS, ID, makeId, maybeNumber, NATIVE_DISPOSITIONS, number} from "./model.mjs";
 import {adjustedValue, dispositionDefaults, dispositionStages, normaliseStages, reputationCounter, STAGE_MODES, valueFromSlider} from "./meters.mjs";
 import {arrowDirection, dispositionChartStages, increment, loadMeterTemplates, previewMeter} from "./meter-controls.mjs";
 import {relationshipTarget} from "./activity.mjs";
-import {linkedActorFromDrop, worldActorFromDrop} from "./faction-model.mjs";
+import {linkedActorFromDrop} from "./faction-model.mjs";
 import {report} from "./store.mjs";
 
 const {DialogV2} = foundry.applications.api;
@@ -26,7 +27,7 @@ export async function form(name, title, context, {label = t("Save"), cancelLabel
       {action: "save", label, default: true,
         callback: (_event, button) => read ? read(button.form) : fields(button.form)}
     ], render: (_event, dialog) => {
-      prepare?.(dialog.element.querySelector("form"));
+      prepare?.(dialog.element.querySelector("form"), dialog);
       if (!["entity", "synchronise"].includes(name)) return;
       const element = dialog.element;
       const observer = new ResizeObserver(() => {
@@ -305,45 +306,7 @@ function bindActorDrop(root, refresh) {
   render();
 }
 
-function renderInventorySources(sources) {
-  return renderTemplate(`modules/${ID}/templates/inventory-sources.hbs`, {sources});
-}
-
-function bindInventoryDrop(root, validate) {
-  const zone = root.querySelector("[data-inventory-drop]");
-  if (!zone) return;
-  const groups = root.querySelector("[data-inventory-groups]");
-  zone.addEventListener("dragover", event => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
-  });
-  zone.addEventListener("drop", event => {
-    event.preventDefault();
-    event.stopPropagation();
-    void (async () => {
-      const actor = await worldActorFromDrop(event);
-      if (!zone.isConnected) return;
-      if (!actor) return ui.notifications.warn(t("DropAnActorFromThisWorld"));
-      const existing = () => [...groups.children].find(group => group.dataset.inventoryActor === actor.id);
-      if (!existing()) {
-        const html = await renderInventorySources(inventoryChoices([actor.id]));
-        if (!zone.isConnected) return;
-        if (!existing()) groups.insertAdjacentHTML("beforeend", html);
-      }
-      const group = existing();
-      if (group) group.open = true;
-      validate();
-    })().catch(report);
-  });
-  groups.addEventListener("click", ({target}) => {
-    const remove = target.closest("[data-remove-inventory]");
-    if (!remove) return;
-    remove.closest("details").remove();
-    validate();
-  });
-}
-
-function bindEntityEditor(root, type) {
+function bindEntityEditor(root, type, dialog, inventoryGroups) {
   bindPickers(root);
   prepareArtwork(root);
   const editor = root.querySelector("prose-mirror");
@@ -460,7 +423,7 @@ function bindEntityEditor(root, type) {
     if (!link?.checked) return;
     const match = root.elements.linkName;
     const hasMatch = match.value.trim() || (root.elements.linkFlag ? root.elements.linkFlag.value.trim() : root.elements.savedLinkFlag?.value);
-    const hasSource = root.querySelector('[name="sources"]:checked');
+    const hasSource = [...inventoryGroups.values()].some(sources => sources.size);
     match.setCustomValidity(!hasMatch ? t("EnterAnItemNameOrABetterEffectsFlag")
       : !hasSource ? t("ChooseAnInventoryOrContainer") : "");
   };
@@ -517,7 +480,7 @@ function bindEntityEditor(root, type) {
     validate();
     preview();
   });
-  bindInventoryDrop(root, validate);
+  bindInventoryDrop(root, dialog, inventoryGroups, validate);
   configure();
   validate();
   preview();
@@ -586,7 +549,8 @@ export async function editEntity(entry, settings, {factions = [], parentFaction,
   const exposeFlags = swade && canTrackFlags();
   const style = appearance(entry.appearance);
   const customBackdrop = colour(entry.backdrop, "");
-  const inventorySources = swade ? await renderInventorySources(inventoryChoices(entry.link?.sources)) : "";
+  const inventoryGroups = savedInventoryGroups(entry.link);
+  const inventorySources = swade ? await renderInventorySources(inventoryGroups) : "";
   const targets = factions.filter(target => target.id !== entry.id);
   const targetOptions = targets.map(({id, name}) => ({id, name}));
   const relationships = (entry.relationships ?? []).map(rule => {
@@ -620,13 +584,12 @@ export async function editEntity(entry, settings, {factions = [], parentFaction,
     presets: choices(Object.fromEntries(Object.entries(NAME_COLOURS).map(([key, val]) => [val, t(key)])), style.useNameColour && style.nameColour),
     borders: choices(translatedLabels(BORDERS), style.border), shadows: choices(translatedLabels(SHADOWS), style.shadow),
     relationships, targetOptions, canAddRelationship: !!targetOptions.length, dispositions, newDisposition
-  }, {width: 680, applyLabel: defaults ? t("ApplyToAllMembers") : undefined, prepare: root => {
-    bindEntityEditor(root, type);
+  }, {width: 680, applyLabel: defaults ? t("ApplyToAllMembers") : undefined, prepare: (root, dialog) => {
+    bindEntityEditor(root, type, dialog, inventoryGroups);
     if (defaults) bindDefaultReputation(root, entry, parentFaction, settings);
   }, read: root => {
     const result = fields(root);
     result.description = root.querySelector("prose-mirror")?.value ?? "";
-    result.sourceIds = new FormData(root).getAll("sources");
     if (STAGE_MODES.includes(result.mode)) {
       const active = root.querySelector(`[data-stage-editor="${result.mode}"]`);
       result.stages = [...active.querySelectorAll(".rr-stage-row")].map(row => ({
@@ -658,11 +621,14 @@ export async function editEntity(entry, settings, {factions = [], parentFaction,
     if (next.mode === "balance") next.value = clamp(next.value, next.min ?? -Infinity, next.max ?? Infinity);
     if (swade) {
       next.link = result.linkEnabled ? {name: result.linkName.trim(),
-        flag: exposeFlags ? result.linkFlag.trim() : entry.link?.flag || "", sources: result.sourceIds} : null;
+        flag: exposeFlags ? result.linkFlag.trim() : entry.link?.flag || "",
+        sources: [...new Set([...inventoryGroups.values()].flatMap(sources => [...sources]))],
+        sourceGroups: Object.fromEntries([...inventoryGroups].map(([key, sources]) => [key, [...sources]]))} : null;
       if (next.link && (!next.link.sources.length || !(next.link.name || next.link.flag))) {
         ui.notifications.warn(t("InventoryMatchRequired"));
         return null;
       }
+      if (next.link) await rememberInventoryContainers(next.link.sources);
     }
   } else {
     const consequences = {...(member ? entry.reputationConsequences : {}), ...result.consequences};

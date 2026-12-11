@@ -1,10 +1,20 @@
+{{#*inline "inventoryChecks"}}
+  {{#each entries}}<label class="rr-check"><input type="checkbox" name="sources" value="{{id}}" {{checked checked}}> {{label}}</label>{{/each}}
+{{/inline}}
 {{#each sources}}
-  <details class="rr-editor-section" data-inventory-actor="{{actorId}}" open>
+  <details class="rr-editor-section" data-inventory-key="{{key}}" open>
     <summary>
       <span>{{label}}</span>
       <button type="button" class="rr-icon-button" data-remove-inventory
         aria-label="{{localize "resources-n-reputation.RemoveInventorySource"}}" data-tooltip="{{localize "resources-n-reputation.RemoveInventorySource"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </summary>
-    {{#each entries}}<label class="rr-check"><input type="checkbox" name="sources" value="{{id}}" {{checked checked}}> {{label}}</label>{{/each}}
+    {{> inventoryChecks}}
+    {{#if unavailable}}<p class="hint">{{localize "resources-n-reputation.MissingInventoryOrContainer"}}</p>{{/if}}
+    {{#each vaults}}
+      <details class="rr-inventory-vault" data-inventory-vault="{{key}}">
+        <summary>{{label}}</summary>
+        {{> inventoryChecks}}
+      </details>
+    {{/each}}
   </details>
 {{/each}}

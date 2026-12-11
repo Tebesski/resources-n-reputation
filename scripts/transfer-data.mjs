@@ -1,6 +1,7 @@
 import {t} from "./i18n.mjs";
 import {relationshipTarget} from "./activity.mjs";
 import {appearance} from "./appearance.mjs";
+import {inventoryLinkKey} from "./inventory.mjs";
 import {adjustedValue, dispositionStages, normaliseStages, STAGE_MODES} from "./meters.mjs";
 import {category, categoryDisplay, changeReputationCover, clamp, clone, colour, entity, ICONS, ID, makeId,
   NATIVE_DISPOSITIONS, PARTY, PC_GROUP, pcId, reputationCover, tab, uniqueName} from "./model.mjs";
@@ -82,7 +83,7 @@ export function makeTransfer(state, {world, title}, selected, readInventory, tot
         const live = readInventory?.(entry.link);
         const cached = totals[entry.id];
         if (live && !live.missing && !live.flagUnavailable) fields.value = live.value;
-        else if (cached?.link === JSON.stringify(entry.link)) fields.value = cached.lastConfirmed ?? cached.value;
+        else if (cached?.link === inventoryLinkKey(entry.link)) fields.value = cached.lastConfirmed ?? cached.value;
         return fields;
       });
       return chosen.length || has(...path, id) ? [{id, name, entries: chosen}] : [];

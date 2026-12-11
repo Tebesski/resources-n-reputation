@@ -4,6 +4,7 @@ import {installFactionCanvas, refreshFactionTokens} from "./faction-canvas.mjs";
 import {registerFactionTokenConfig} from "./faction-token-config.mjs";
 import {registerFactionEffects} from "./faction-effects.mjs";
 import {refreshHistories} from "./history.mjs";
+import {inventorySourceOwner, PARTY_INVENTORIES, partyInventorySource} from "./inventory.mjs";
 import {ID} from "./model.mjs";
 import {changeState, getState, primaryGM, registerStore, report, scheduleInventory} from "./store.mjs";
 import {DEFAULT_PAGE_SIZE, PAGE_SIZE_SETTINGS, showTracker, updateTrackers} from "./tracker.mjs";
@@ -55,7 +56,7 @@ function refreshWindows() {
   const state = getState();
   const sources = Object.values(state?.resources ?? {}).flatMap(category =>
     category.tabs.flatMap(tab => tab.entries.flatMap(entry => entry.link?.sources ?? [])));
-  linkedActors = new Set(sources.map(source => source.split(".")[0]));
+  linkedActors = new Set(sources.map(inventorySourceOwner));
   updateTrackers();
   refreshHistories();
   refreshFactionTokens(state);
@@ -79,8 +80,10 @@ function refreshCharacters() {
 }
 
 function refreshItems(document) {
-  const actor = document.actor;
-  if (!actor || actor.isToken || actor.pack || !linkedActors.has(actor.id)) return;
+  const actor = document.actor ?? document.parent?.actor ?? document.parent;
+  const party = actor?.flags?.["swade-better-setting"]?.partyStorage?.partyId;
+  if (actor?.documentName !== "Actor" || actor.isToken || actor.pack ||
+    !(linkedActors.has(actor.id) || linkedActors.has(partyInventorySource(actor.id)) || (party && linkedActors.has(partyInventorySource(party))))) return;
   scheduleInventory();
   updateTrackers();
 }
@@ -108,6 +111,11 @@ Hooks.once("ready", () => {
   for (const event of ["createItem", "updateItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
     Hooks.on(event, refreshItems);
   }
+  Hooks.on("updateSetting", setting => {
+    if (setting.key !== PARTY_INVENTORIES) return;
+    scheduleInventory();
+    updateTrackers();
+  });
   Hooks.on("userConnected", () => {
     if (primaryGM()) void changeState().catch(report);
   });

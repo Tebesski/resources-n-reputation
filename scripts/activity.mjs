@@ -1,4 +1,5 @@
 import {t} from "./i18n.mjs";
+import {inventoryLinkKey} from "./inventory.mjs";
 import {adjustedValue, dispositionStages, trackStages} from "./meters.mjs";
 import {makeId, number, whole} from "./model.mjs";
 
@@ -93,7 +94,7 @@ export function updateInventoryHistory(state, previous, read) {
   const totals = {};
   for (const [kind, categoryId, entry] of entries(state)) {
     if (kind !== "resources" || !entry.link?.sources.length) continue;
-    const link = JSON.stringify(entry.link);
+    const link = inventoryLinkKey(entry.link);
     const prior = previous[entry.id]?.link === link ? previous[entry.id] : null;
     const confirmed = prior?.missing || prior?.flagUnavailable ? prior.lastConfirmed : prior?.value;
     const baseline = Number.isFinite(confirmed) ? whole(confirmed) : undefined;

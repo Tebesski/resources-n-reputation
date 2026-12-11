@@ -6,7 +6,8 @@ import {chooseEntryRemoval, chooseGroupRemoval, cleanDescription, confirm, copyD
 import {linkedActorFromDrop, linkedActorId, updateMemberActor} from "./faction-model.mjs";
 import {openHistory} from "./history.mjs";
 import {promptRelationships} from "./relationships.mjs";
-import {inventoryReader, isSwade} from "./inventory.mjs";
+import {inventoryLinkKey, inventoryReader, isSwade} from "./inventory.mjs";
+import {bindInventoryLinks} from "./inventory-navigation.mjs";
 import {adjustedValue, counter, reputationCounter, valueFromSlider} from "./meters.mjs";
 import {arrowDirection, dispositionChartStages, increment, loadMeterTemplates, previewMeter} from "./meter-controls.mjs";
 import {canObserve, canSeeReputation, category, categoryDisplay, changeReputationCover, colour, copyEntity, correspondingEntry,
@@ -75,11 +76,11 @@ function summaryFor(entry) {
   return text.length > 150 ? `${text.slice(0, 147).trimEnd()}…` : text;
 }
 
-function inventoryFor(entry, read, totals) {
+function inventoryFor(entry, read, totals, details = false) {
   if (!entry.link || !read) return null;
-  const current = read(entry.link);
+  const current = read(entry.link, {details});
   const saved = totals[entry.id];
-  return !game.user.isGM && current.missing && saved?.link === JSON.stringify(entry.link) ? saved : current;
+  return !game.user.isGM && current.missing && saved?.link === inventoryLinkKey(entry.link) ? {...current, value: saved.value} : current;
 }
 
 class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -193,7 +194,7 @@ class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
       const unlocked = (meter.ticks ?? []).filter(stage => stage.reached && !stage.tail);
       const hasSuggestions = gm && entry.type === "faction" && changeHistory(state, this.kind, {categoryId: current.id, id: entry.id})
         .some(row => row.suggestions?.some(suggestion => suggestion.status === "pending"));
-      return {id: entry.id, name: displayName(entry, cover), shortDescription: cover.description ? "" : summaryFor(entry), icon: entry.icon, gm, meter, fixed, inventory,
+      return {id: entry.id, name: displayName(entry, cover), shortDescription: cover.description ? "" : summaryFor(entry), icon: entry.icon, gm, meter,
         canAdjust: gm && !fixed, factionId: faction?.id, member: entry.type === "member", portrait: entry.portrait,
         canSynchronise: gm && current.id === PARTY, unlocked, hasSuggestions, backdrop: backdropFor(entry), disguiseArt: cover.art,
         isFaction: entry.type === "faction", banner: entry.banner,
@@ -623,7 +624,10 @@ class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     content.innerHTML = await foundry.applications.handlebars.renderTemplate(`modules/${ID}/templates/${template}.hbs`, context);
     return DialogV2.wait({classes: ["rr-dialog", "rr-details-dialog"], position: {width}, window: {title}, content,
       buttons: [{action: "close", label: t("Close"), icon: "fa-solid fa-xmark", default: true}],
-      render: (_event, dialog) => prepareArtwork(dialog.element)});
+      render: (_event, dialog) => {
+        prepareArtwork(dialog.element);
+        bindInventoryLinks(dialog.element, context.inventory?.sources);
+      }});
   }
 
   async describe(target, event) {
@@ -635,7 +639,7 @@ class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     const {entry, faction, category} = this.lookup(state, this.reference(target));
     if (!entry) return;
     const cover = !this.resource ? coverFor(state, faction || entry, faction && entry) : {};
-    const inventory = entry.link && isSwade() ? inventoryFor(entry, await inventoryReader(), getInventoryTotals()) : null;
+    const inventory = entry.link && isSwade() ? inventoryFor(entry, await inventoryReader(), getInventoryTotals(), true) : null;
     const meter = this.resource ? counter(entry, inventory?.value) : reputationCounter(entry, faction || entry, state.dispositions);
     const dispositionConsequence = cover.description ? "" : entry.reputationConsequences?.[meter.dispositionKey];
     const description = cover.description ? "" : await foundry.applications.ux.TextEditor.implementation.enrichHTML(cleanDescription(entry.description), {secrets: game.user.isGM});

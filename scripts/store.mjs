@@ -1,5 +1,5 @@
 import {t} from "./i18n.mjs";
-import {inventoryReader, isSwade} from "./inventory.mjs";
+import {inventoryReader, isSwade, rememberInventoryContainers} from "./inventory.mjs";
 import {clamp, clone, ID, migrateState, newState, syncPCs, syncReputation} from "./model.mjs";
 import {recordManualChanges, updateInventoryHistory} from "./activity.mjs";
 import {reputationBounds} from "./meters.mjs";
@@ -67,6 +67,9 @@ async function refreshInventory() {
     return inventoryJob;
   }
   inventoryJob = (async () => {
+    const resources = Object.values(getState()?.resources ?? {});
+    await rememberInventoryContainers(resources.flatMap(category =>
+      category.tabs.flatMap(tab => tab.entries.flatMap(entry => entry.link?.sources ?? []))));
     const read = await inventoryReader();
     await changeState(state => {
       if (primaryGM()) updateInventoryHistory(state, state.inventory ?? legacyInventoryTotals(), read);

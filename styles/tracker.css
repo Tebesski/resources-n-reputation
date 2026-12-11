@@ -217,7 +217,6 @@
 .rr-counter-flat .rr-value { font-size: 1.05rem; }
 .rr-value-button { width: auto; padding: 0 0.2rem; height: 1.3rem; border-color: transparent; }
 .rr-step { width: 1.18rem; height: 1.25rem; font-size: 0.65rem; }
-.rr-linked { color: var(--sbs-link); font-size: 0.72rem; }
 .rr-meter-status { color: var(--sbs-muted); font-size: 0.71rem; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 .rr-disposition { display: flex; align-items: center; gap: 0.22rem; color: var(--sbs-muted); font-size: 0.74rem; font-weight: 700; line-height: 1; overflow-wrap: anywhere; }
 .rr-disposition-icon, .rr-tracker .rr-disposition-icon {
@@ -555,6 +554,8 @@ button.rr-edit-portrait:active { cursor: grabbing; }
 .rr-inventory-fields .hint, .rr-edit-fields .hint { margin: 0; }
 .rr-inventory-groups { display: grid; gap: 0.35rem; max-height: 12rem; overflow: auto; }
 .rr-inventory-groups summary button { float: inline-end; margin: -0.15rem -0.15rem 0 0.3rem; }
+.rr-inventory-vault { margin: 0.4rem 0 0 0.65rem; padding-inline-start: 0.55rem; border-inline-start: 1px solid var(--sbs-divider); }
+.rr-inventory-vault summary { cursor: pointer; }
 .rr-inventory-choices .rr-check { margin-left: 1rem; }
 .rr-description-editor prose-mirror { display: flex; min-height: 5rem; margin-top: 0.25rem; padding: 0.4rem; border: 1px solid var(--sbs-line); border-radius: 0.33rem; background: var(--sbs-surface); }
 .rr-description-editor prose-mirror[open] { min-height: 11rem; }
@@ -647,6 +648,7 @@ button.rr-edit-portrait:active { cursor: grabbing; }
 .rr-details-stages li > div { flex: 1; }
 .rr-details-stages p { margin: 0.12rem 0 0; color: var(--sbs-muted); }
 .rr-detail-panel .rr-sources { font-size: 0.86rem; }
+.rr-inventory-location { color: var(--sbs-link); cursor: pointer; }
 .rr-full-description > :first-child { margin-top: 0; }
 .rr-stage-details { overflow-wrap: anywhere; }
 .rr-stage-details p { margin: 0; }

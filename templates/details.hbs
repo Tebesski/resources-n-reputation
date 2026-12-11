@@ -96,7 +96,11 @@
     <section class="rr-detail-panel">
       <h3>{{localize "resources-n-reputation.InventorySources"}}</h3>
       <ul class="rr-sources">
-        {{#each inventory.sources}}<li><i class="fa-solid fa-box-archive" aria-hidden="true"></i> {{this}}</li>{{/each}}
+        {{#each inventory.sources}}
+          <li><a class="rr-inventory-location" role="button" tabindex="0" data-inventory-location="{{@index}}">
+            <i class="fa-solid fa-box-archive" aria-hidden="true"></i> {{label}}
+          </a></li>
+        {{/each}}
         {{#if inventory.missing}}<li>{{localize "resources-n-reputation.SomeInventoriesAreUnavailable"}}</li>{{/if}}
         {{#if inventory.flagUnavailable}}<li>{{localize "resources-n-reputation.BetterEffectsFlagTrackingIsUnavailable"}}</li>{{/if}}
       </ul>

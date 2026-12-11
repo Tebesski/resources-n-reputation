@@ -14,7 +14,7 @@ You can access both managers through scene controls
 
 - Resource set up is pretty intuitive and you should play about with it
 
-- In **SWADE**, enable **Count items from SWADE inventories** and drop an actor into the inventory area. Choose the whole inventory or specific containers. Match an exact item name or a SWADE Better Effects flag. SWADE Better Money denominations contribute their face value times quantity. SWADE Grid Inventory supports nested containers and SWADE Better Setting party vaults. Overlapping sources count each matching stack once.
+- In **SWADE**, enable **Count items from SWADE inventories** and drop an actor or a Better Setting party folder into the inventory area. Choose the whole inventory, the party stash, or specific vaults and containers. Match an exact item name or a SWADE Better Effects flag. SWADE Better Money denominations contribute their face value times quantity. Overlapping sources count each matching stack once. Click an inventory source in resource details to open it and highlight the matching items.
 
 ## Reputation, Factions and faction Members
 

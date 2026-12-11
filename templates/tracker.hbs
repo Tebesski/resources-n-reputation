@@ -50,16 +50,6 @@
   </span>
 {{/inline}}
 
-{{#*inline "sources"}}
-  {{#if inventory}}
-    <ul class="rr-sources" aria-label="{{localize "resources-n-reputation.InventorySources"}}">
-      {{#each inventory.sources}}<li><i class="fa-solid fa-box-archive" aria-hidden="true"></i> {{this}}</li>{{/each}}
-      {{#if inventory.missing}}<li>{{localize "resources-n-reputation.SomeInventoriesAreUnavailable"}}</li>{{/if}}
-      {{#if inventory.flagUnavailable}}<li>{{localize "resources-n-reputation.BetterEffectsFlagTrackingIsUnavailable"}}</li>{{/if}}
-    </ul>
-  {{/if}}
-{{/inline}}
-
 {{#*inline "detailsHit"}}
   <button type="button" class="rr-details-hit" data-action="describe" data-id="{{id}}" aria-label="{{localize "resources-n-reputation.DetailsFor" entry=name}}"></button>
 {{/inline}}
@@ -76,14 +66,12 @@
       <div class="rr-entry-identity">
         <strong class="rr-entity-name">{{name}}</strong>
         {{#if shortDescription}}<p class="rr-short-description">{{shortDescription}}</p>{{/if}}
-        {{> sources}}
       </div>
       {{> detailsHit}}
     </div>
     <div class="rr-counter">
       <div class="rr-counter-heading">
         {{#if meter.disposition}}<span class="rr-disposition">{{> rrDispositionIcon}}<span class="rr-disposition-label">{{meter.disposition}}</span></span>{{/if}}
-        {{#if fixed}}<i class="fa-solid fa-link rr-linked" data-tooltip="{{localize "resources-n-reputation.CalculatedFromSWADEInventories"}}" aria-label="{{localize "resources-n-reputation.CalculatedFromSWADEInventories"}}"></i>{{/if}}
         {{#if meter.status}}<span class="rr-meter-status">{{meter.status}}</span>{{/if}}
         {{> rrValue}}
       </div>
