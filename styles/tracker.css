@@ -649,6 +649,7 @@ button.rr-edit-portrait:active { cursor: grabbing; }
 .rr-details-stages p { margin: 0.12rem 0 0; color: var(--sbs-muted); }
 .rr-detail-panel .rr-sources { font-size: 0.86rem; }
 .rr-inventory-location { color: var(--sbs-link); cursor: pointer; }
+.rr-inventory-contribution { color: var(--sbs-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rr-full-description > :first-child { margin-top: 0; }
 .rr-stage-details { overflow-wrap: anywhere; }
 .rr-stage-details p { margin: 0; }

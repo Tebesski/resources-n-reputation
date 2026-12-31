@@ -187,11 +187,13 @@ export async function inventoryReader() {
     const counted = new Set();
     let total = 0;
     let missing = 0;
-    const addLocation = (actor, containerId, label, itemId, panel) => {
+    const addLocation = (actor, containerId, label, itemId, panel, contribution = 0) => {
       if (!details) return;
       const key = `${sourceKey(actor, containerId && actor.items.get(containerId))}:${panel ?? ""}`;
-      if (!locations.has(key)) locations.set(key, {actorId: actor.id, containerId, label, panel, itemIds: new Set()});
-      if (itemId) locations.get(key).itemIds.add(itemId);
+      if (!locations.has(key)) locations.set(key, {actorId: actor.id, containerId, label, panel, itemIds: [], contribution: 0});
+      const location = locations.get(key);
+      if (itemId) location.itemIds.push(itemId);
+      location.contribution += contribution;
     };
     const sources = new Set(activeSources(link, grid).flatMap(source => {
       const resolved = resolveSources(source, grid);
@@ -215,12 +217,12 @@ export async function inventoryReader() {
         if (!(name && itemName(item.name) === name) && !matchesFlag(item, flag, link.flag)) continue;
         const path = pathOf(item);
         if (source && !path.includes(source)) continue;
-        if (!counted.has(item.uuid)) {
-          const quantity = number(item.system?.quantity ?? 1);
-          total += quantity * (item.type === MONEY ? number(item.system?.price) : 1);
-          counted.add(item.uuid);
-        }
         found = true;
+        if (counted.has(item.uuid)) continue;
+        const quantity = number(item.system?.quantity ?? 1);
+        const contribution = quantity * (item.type === MONEY ? number(item.system?.price) : 1);
+        total += contribution;
+        counted.add(item.uuid);
         if (details) {
           const location = path.filter(id => id !== vault?.rootId).reverse().map(id => actor.items.get(id)?.name).filter(Boolean);
           const nearest = path.find(id => container(actor.items.get(id), grid));
@@ -231,12 +233,12 @@ export async function inventoryReader() {
             panel = state.stored.has(item.id) ? "stored" : state.placements.has(item.id) ? "carried" : "unplaced";
             location.push(t(INVENTORY_PANELS[panel]));
           }
-          addLocation(actor, containerId, [label, ...location].join(" › "), item.id, panel);
+          addLocation(actor, containerId, [label, ...location].join(" › "), item.id, panel, contribution);
         }
       }
       if (!found) addLocation(actor, source, selected && selected.id !== vault?.rootId ? `${label} › ${selected.name}` : label);
     }
     return {value: whole(total), missing, flagUnavailable: !!link.flag && !api,
-      ...(details && {sources: [...locations.values()].map(location => ({...location, itemIds: [...location.itemIds]}))})};
+      ...(details && {sources: [...locations.values()]})};
   };
 }

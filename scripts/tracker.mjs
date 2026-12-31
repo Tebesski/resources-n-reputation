@@ -640,6 +640,10 @@ class Tracker extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!entry) return;
     const cover = !this.resource ? coverFor(state, faction || entry, faction && entry) : {};
     const inventory = entry.link && isSwade() ? inventoryFor(entry, await inventoryReader(), getInventoryTotals(), true) : null;
+    if (inventory?.sources) {
+      const format = new Intl.NumberFormat(game.i18n.lang, {maximumFractionDigits: 12});
+      for (const source of inventory.sources) source.contributionLabel = format.format(source.contribution);
+    }
     const meter = this.resource ? counter(entry, inventory?.value) : reputationCounter(entry, faction || entry, state.dispositions);
     const dispositionConsequence = cover.description ? "" : entry.reputationConsequences?.[meter.dispositionKey];
     const description = cover.description ? "" : await foundry.applications.ux.TextEditor.implementation.enrichHTML(cleanDescription(entry.description), {secrets: game.user.isGM});
